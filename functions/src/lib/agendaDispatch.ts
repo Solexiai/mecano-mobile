@@ -1,0 +1,164 @@
+// -----------------------------------------------------------------------------
+// agendaDispatch.ts — réservations à l'avance offertes selon l'agenda
+// (décision de Daniel, 2026-11-28 ; règle A du 2026-11-19).
+//
+// Deux chemins coexistent :
+//   - en direct : une demande pour bientôt part aux chauffeurs EN SERVICE
+//     (dispatchMissionToDrivers.ts, inchangé) ;
+//   - à l'avance : une réservation dont le ramassage est dans au moins
+//     `advance_minutes` part à tous les chauffeurs approuvés du rayon, en
+//     service ou non, sauf ceux qui ont une réservation ou un blocage à cette
+//     heure dans leur agenda.
+//
+// Interrupteur : `system_config/agenda_dispatch`, écrit seulement par la
+// fonction admin `adminAgendaDispatch`. FERMÉ PAR DÉFAUT et en cas de doute :
+// document absent, illisible ou invalide = `off`, donc l'envoi direct seul,
+// exactement comme avant ce fichier.
+//
+// Ce fichier ne contient que des règles pures (aucune lecture de la base) :
+// elles sont testées sans émulateur.
+// -----------------------------------------------------------------------------
+
+export const AGENDA_DISPATCH_DOC = "system_config/agenda_dispatch";
+
+/** `off` : fermé. `pilot` : comptes testeurs seulement. `all` : tout le monde. */
+export type AgendaDispatchMode = "off" | "pilot" | "all";
+
+export interface AgendaDispatchSettings {
+  mode: AgendaDispatchMode;
+  /** Une réservation est « à l'avance » si le ramassage est dans au moins ce nombre de minutes. */
+  advance_minutes: number;
+  /** Personne n'a accepté après ce délai : la demande apparaît en alerte dans l'administration. */
+  admin_alert_minutes: number;
+  /** Le client est avisé au plus tard ce nombre de minutes avant le ramassage. */
+  customer_notice_minutes: number;
+}
+
+export const DEFAULT_AGENDA_DISPATCH: Readonly<AgendaDispatchSettings> = Object.freeze({
+  mode: "off",
+  advance_minutes: 120,
+  admin_alert_minutes: 120,
+  customer_notice_minutes: 24 * 60,
+});
+
+/** Bornes des réglages (minutes). */
+export const AGENDA_DISPATCH_LIMITS = Object.freeze({
+  advance_minutes: [60, 24 * 60],
+  admin_alert_minutes: [15, 24 * 60],
+  customer_notice_minutes: [60, 72 * 60],
+} as const);
+
+/** Une offre à l'avance reste ouverte au moins ce temps, et se ferme au plus tard ce temps avant le ramassage. */
+export const AGENDA_OFFER_MIN_OPEN_MS = 60 * 60_000;
+export const AGENDA_OFFER_CLOSE_BEFORE_PICKUP_MS = 60 * 60_000;
+/** Sans aucun chauffeur admissible, la recherche est retentée à cet intervalle. */
+export const AGENDA_SEARCH_RETRY_MS = 30 * 60_000;
+/** Offres par ronde (l'envoi direct en fait 15 ; une réservation à l'avance vise plus large). */
+export const AGENDA_MAX_CANDIDATES = 25;
+
+const MODES: AgendaDispatchMode[] = ["off", "pilot", "all"];
+
+function minutes(
+  raw: unknown,
+  key: keyof typeof AGENDA_DISPATCH_LIMITS,
+  label: string,
+  errors: string[]
+): number {
+  const [min, max] = AGENDA_DISPATCH_LIMITS[key];
+  if (typeof raw !== "number" || !Number.isSafeInteger(raw) || raw < min || raw > max) {
+    errors.push(`${label} : entre ${min} et ${max} minutes.`);
+    return DEFAULT_AGENDA_DISPATCH[key];
+  }
+  return raw;
+}
+
+/** Valide des réglages saisis par l'admin ; chaque refus est ajouté à `errors`. */
+export function parseAgendaDispatch(raw: unknown, errors: string[]): AgendaDispatchSettings {
+  const r = (raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
+  const mode = MODES.includes(r.mode as AgendaDispatchMode) ? (r.mode as AgendaDispatchMode) : null;
+  if (!mode) errors.push("Mode : fermé, testeurs ou tous.");
+  return {
+    mode: mode ?? "off",
+    advance_minutes: minutes(r.advance_minutes, "advance_minutes", "Réservation à l'avance", errors),
+    admin_alert_minutes: minutes(r.admin_alert_minutes, "admin_alert_minutes", "Alerte dans l'administration", errors),
+    customer_notice_minutes: minutes(r.customer_notice_minutes, "customer_notice_minutes", "Avis au client", errors),
+  };
+}
+
+/**
+ * Réglages en vigueur à partir du document enregistré. FAIL CLOSED : absent
+ * ou invalide (même sur un seul champ) = fermé, valeurs par défaut.
+ */
+export function readAgendaDispatch(raw: unknown): AgendaDispatchSettings {
+  if (!raw) return { ...DEFAULT_AGENDA_DISPATCH };
+  const errors: string[] = [];
+  const parsed = parseAgendaDispatch(raw, errors);
+  return errors.length ? { ...DEFAULT_AGENDA_DISPATCH } : parsed;
+}
+
+/** Le ramassage est-il assez loin pour une offre « à l'avance » ? Sans heure demandée : non. */
+export function isAdvanceBooking(
+  pickupAtMs: number | null,
+  nowMs: number,
+  settings: Pick<AgendaDispatchSettings, "advance_minutes">
+): boolean {
+  return typeof pickupAtMs === "number" && Number.isFinite(pickupAtMs) &&
+    pickupAtMs - nowMs >= settings.advance_minutes * 60_000;
+}
+
+/**
+ * L'aiguillage : cette demande part-elle par l'agenda ?
+ *   - interrupteur fermé : jamais ;
+ *   - mode testeurs : seulement si le client est un compte testeur ;
+ *   - dans tous les cas, seulement une réservation à l'avance.
+ */
+export function usesAgendaDispatch(input: {
+  settings: AgendaDispatchSettings;
+  pickupAtMs: number | null;
+  nowMs: number;
+  customerIsPilot: boolean;
+}): boolean {
+  const { settings } = input;
+  if (settings.mode === "off") return false;
+  if (settings.mode === "pilot" && !input.customerIsPilot) return false;
+  return isAdvanceBooking(input.pickupAtMs, input.nowMs, settings);
+}
+
+/**
+ * Jusqu'à quand une offre à l'avance reste ouverte : jusqu'au moment où le
+ * client doit être avisé (`customer_notice_minutes` avant le ramassage), mais
+ * jamais moins d'une heure, et jamais à moins d'une heure du ramassage.
+ * Retourne null si le ramassage est trop proche pour une telle offre :
+ * l'appelant laisse alors la demande à l'envoi direct.
+ */
+export function agendaOfferUntil(
+  pickupAtMs: number,
+  nowMs: number,
+  settings: Pick<AgendaDispatchSettings, "customer_notice_minutes">
+): number | null {
+  const latest = pickupAtMs - AGENDA_OFFER_CLOSE_BEFORE_PICKUP_MS;
+  const earliest = nowMs + AGENDA_OFFER_MIN_OPEN_MS;
+  if (!Number.isFinite(pickupAtMs) || latest < earliest) return null;
+  const wanted = pickupAtMs - settings.customer_notice_minutes * 60_000;
+  return Math.min(latest, Math.max(earliest, wanted));
+}
+
+export interface AgendaSlot { start: string; end: string }
+
+function overlaps(a: AgendaSlot, b: AgendaSlot): boolean {
+  const as = Date.parse(a.start), ae = Date.parse(a.end), bs = Date.parse(b.start), be = Date.parse(b.end);
+  return [as, ae, bs, be].every(Number.isFinite) && as < be && bs < ae;
+}
+
+/**
+ * Règle A (Daniel, 2026-11-19) : un chauffeur reçoit l'offre par défaut, sauf
+ * s'il s'est bloqué ou s'il a déjà une réservation à cette heure. Les
+ * disponibilités inscrites (`windows`) ne sont pas exigées.
+ */
+export function agendaHasConflict(
+  slot: AgendaSlot,
+  blocked: readonly AgendaSlot[],
+  reservations: readonly AgendaSlot[]
+): boolean {
+  return blocked.some((b) => overlaps(slot, b)) || reservations.some((r) => overlaps(slot, r));
+}

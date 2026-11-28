@@ -31,6 +31,8 @@ export { completePickup } from "./functions/completePickup";
 export { getPaymentReceipt } from "./functions/getPaymentReceipt";
 export { adminItemTypes } from "./functions/adminItemTypes";
 export { adminServiceSettings } from "./functions/adminServiceSettings";
+// Réservations à l'avance par l'agenda (2026-11-28) : interrupteur fermé par défaut.
+export { adminAgendaDispatch } from "./functions/adminAgendaDispatch";
 export { adminSpecialConditions } from "./functions/adminSpecialConditions";
 export { adminStripeEnvironment } from "./functions/adminStripeEnvironment";
 export { adminMissionActions } from "./functions/adminMissionActions";
