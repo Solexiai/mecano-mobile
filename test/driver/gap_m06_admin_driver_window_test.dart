@@ -82,6 +82,10 @@ void main() {
     expect(repo.calls, 1);
     final retry = find.byType(OutlinedButton);
     expect(retry, findsOneWidget);
+    // The filters above grew by one row (2026-11-28, "En service"): the
+    // button may sit below the 600 px test viewport.
+    await tester.ensureVisible(retry);
+    await tester.pumpAndSettle();
     await tester.tap(retry);
     await tester.pumpAndSettle();
     expect(repo.calls, 2);
