@@ -245,3 +245,87 @@ class _DriverPresenceViewState extends State<DriverPresenceView> {
     _sessions == null ? null : connectedDriverIds(_sessions!, DateTime.now()),
   );
 }
+
+/// Chauffeurs « en service » : approuvés, qui ont appuyé sur GO (`online`) ou
+/// qui livrent (`on_mission`). C'est l'état que lit le dispatch : un chauffeur
+/// en service reçoit les demandes même téléphone verrouillé. À ne pas
+/// confondre avec la présence ci-dessus (application ouverte à l'écran).
+bool isDriverInService(String? status, String? onlineStatus) =>
+    status == 'approved' &&
+    (onlineStatus == 'online' || onlineStatus == 'on_mission');
+
+/// Résultat de [DriverServiceView] : identifiants des chauffeurs en service,
+/// dont ceux en mission.
+typedef DriversInService = ({Set<String> inService, Set<String> onMission});
+
+DriversInService driversInService(
+  Iterable<({String driverId, String? status, String? onlineStatus})> profiles,
+) {
+  final inService = <String>{};
+  final onMission = <String>{};
+  for (final p in profiles) {
+    if (p.driverId.isEmpty || !isDriverInService(p.status, p.onlineStatus)) {
+      continue;
+    }
+    inService.add(p.driverId);
+    if (p.onlineStatus == 'on_mission') onMission.add(p.driverId);
+  }
+  return (inService: inService, onMission: onMission);
+}
+
+/// Lecture en direct des chauffeurs en service (tableau de bord admin).
+/// `null` tant que le serveur n'a pas répondu : jamais de zéro supposé.
+class DriverServiceView extends StatefulWidget {
+  const DriverServiceView({super.key, required this.builder});
+  final Widget Function(BuildContext, DriversInService?) builder;
+  @override
+  State<DriverServiceView> createState() => _DriverServiceViewState();
+}
+
+class _DriverServiceViewState extends State<DriverServiceView> {
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _subscription;
+  DriversInService? _drivers;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!(context.read<BackendStatus?>()?.isConfigured ?? false)) return;
+    // Un seul champ filtré (aucun index composé) ; le statut du dossier est
+    // vérifié en mémoire, comme le fait le dispatch côté serveur.
+    _subscription = FirebaseFirestore.instance
+        .collection('driver_profiles')
+        .where('online_status', whereIn: const ['online', 'on_mission'])
+        .limit(500)
+        .snapshots(includeMetadataChanges: true)
+        .listen(
+          (snap) {
+            if (!mounted) return;
+            setState(() {
+              _drivers = snap.metadata.isFromCache
+                  ? null
+                  : driversInService(
+                      snap.docs.map(
+                        (d) => (
+                          driverId: d.id,
+                          status: d.data()['status'] as String?,
+                          onlineStatus: d.data()['online_status'] as String?,
+                        ),
+                      ),
+                    );
+            });
+          },
+          onError: (Object _) {
+            if (mounted) setState(() => _drivers = null);
+          },
+        );
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _drivers);
+}

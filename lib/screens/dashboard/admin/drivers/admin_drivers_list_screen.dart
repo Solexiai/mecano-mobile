@@ -25,10 +25,15 @@ import 'admin_driver_activity_summary.dart';
 import 'driver_payout_status.dart';
 
 DriverStatus? adminDriverInitialFilter(String value) => switch (value) {
-  'all' || 'connected' || 'offline' => null,
+  'all' || 'connected' || 'offline' || 'in_service' => null,
   'documents_required' => DriverStatus.documentsRequired,
   _ => DriverStatus.pendingReview,
 };
+
+/// Filtres d'activité de la liste (paramètre `filter` de l'adresse).
+/// `in_service` = a appuyé sur GO (ou livre) ; `connected` / `offline` =
+/// application ouverte à l'écran ou non (signal de moins de 90 s).
+const _presenceFilters = ['in_service', 'connected', 'offline'];
 
 /// null = filtre "Tous".
 const List<DriverStatus?> _kFilters = [
@@ -101,7 +106,7 @@ class _AdminDriversListScreenState extends State<AdminDriversListScreen> {
   @override
   void initState() {
     super.initState();
-    _presence = ['connected', 'offline'].contains(widget.initialFilter)
+    _presence = _presenceFilters.contains(widget.initialFilter)
         ? widget.initialFilter
         : 'all';
     _filter = adminDriverInitialFilter(widget.initialFilter);
@@ -112,7 +117,7 @@ class _AdminDriversListScreenState extends State<AdminDriversListScreen> {
   void didUpdateWidget(covariant AdminDriversListScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialFilter != widget.initialFilter) {
-      _presence = ['connected', 'offline'].contains(widget.initialFilter)
+      _presence = _presenceFilters.contains(widget.initialFilter)
           ? widget.initialFilter
           : 'all';
       _filter = adminDriverInitialFilter(widget.initialFilter);
@@ -192,8 +197,23 @@ class _AdminDriversListScreenState extends State<AdminDriversListScreen> {
                       'Todas las conexiones',
                     ),
                   ),
-                  ('connected', _copy('Connectés', 'Connected', 'Conectados')),
-                  ('offline', _copy('Hors ligne', 'Offline', 'Desconectados')),
+                  ('in_service', _copy('En service', 'On duty', 'En servicio')),
+                  (
+                    'connected',
+                    _copy(
+                      'Application ouverte',
+                      'App open',
+                      'Aplicación abierta',
+                    ),
+                  ),
+                  (
+                    'offline',
+                    _copy(
+                      'Application fermée',
+                      'App closed',
+                      'Aplicación cerrada',
+                    ),
+                  ),
                 ])
                   ChoiceChip(
                     label: Text(entry.$2),
@@ -228,9 +248,9 @@ class _AdminDriversListScreenState extends State<AdminDriversListScreen> {
                       'Presencia no disponible: estado sin confirmar.',
                     )
                   : _copy(
-                      'Connecté = espace chauffeur ouvert au premier plan, signal reçu depuis moins de 90 s (l’admin et le site ne comptent pas). Ce statut ne signifie pas disponible pour une mission.',
-                      'Connected = driver area open in the foreground, signal received within 90 s (admin and website do not count). This does not mean available for a job.',
-                      'Conectado = espacio del conductor abierto en primer plano, señal de menos de 90 s (el admin y el sitio no cuentan). No significa disponible para un servicio.',
+                      'En service = le chauffeur a appuyé sur GO : il reçoit les demandes, même téléphone verrouillé. Application ouverte = espace chauffeur à l’écran, signal reçu depuis moins de 90 s (l’admin et le site ne comptent pas).',
+                      'On duty = the driver tapped GO and receives requests, even with the phone locked. App open = driver area on screen, signal received within 90 s (admin and website do not count).',
+                      'En servicio = el conductor pulsó GO y recibe solicitudes, incluso con el teléfono bloqueado. Aplicación abierta = espacio del conductor en pantalla, señal de menos de 90 s (el admin y el sitio no cuentan).',
                     ),
             ),
             const SizedBox(height: 20),
@@ -331,6 +351,12 @@ class _AdminDriversListScreenState extends State<AdminDriversListScreen> {
   }
 }
 
+/// En service : dossier approuvé, GO activé ou livraison en cours. C'est ce
+/// que lit le dispatch pour envoyer une demande.
+bool isDriverOnDuty(DriverProfileV2 driver) =>
+    driver.status == DriverStatus.approved &&
+    driver.onlineStatus != DriverOnlineStatus.offline;
+
 bool matchesDriverDirectory(
   DriverProfileV2 driver,
   String city,
@@ -365,6 +391,8 @@ bool matchesDriverDirectory(
 
   if (!normalize(driver.city).contains(normalize(city))) return false;
   if (presence == 'all') return true;
+  // « En service » se lit dans le dossier, pas dans le signal de présence.
+  if (presence == 'in_service') return isDriverOnDuty(driver);
   if (connected == null) return false;
   return presence == 'connected'
       ? connected.contains(driver.uid)
@@ -534,6 +562,26 @@ class _DriverRow extends StatelessWidget {
               ),
               DriverPayoutBadge(profile: driver, t: t),
               Text(driver.city.isEmpty ? '—' : driver.city),
+              // 2026-11-28 : « Hors ligne » s'affichait pour un chauffeur en
+              // service dont l'application n'était pas à l'écran. L'état de
+              // service (lu par le dispatch) passe en premier.
+              Text(
+                !isDriverOnDuty(driver)
+                    ? copy('Hors service', 'Off duty', 'Fuera de servicio')
+                    : driver.onlineStatus == DriverOnlineStatus.onMission
+                    ? copy('En mission', 'On a job', 'En misión')
+                    : copy('En service', 'On duty', 'En servicio'),
+                key: ValueKey('driver-duty-${driver.uid}'),
+                style: isDriverOnDuty(driver)
+                    ? TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.statusBadgeTextColor(
+                          AppColors.success,
+                          Theme.of(context).brightness,
+                        ),
+                      )
+                    : null,
+              ),
               Text(
                 connected == null
                     ? copy(
@@ -542,8 +590,16 @@ class _DriverRow extends StatelessWidget {
                         'Presencia desconocida',
                       )
                     : connected!
-                    ? copy('Connecté', 'Connected', 'Conectado')
-                    : copy('Hors ligne', 'Offline', 'Desconectado'),
+                    ? copy(
+                        'Application ouverte',
+                        'App open',
+                        'Aplicación abierta',
+                      )
+                    : copy(
+                        'Application fermée',
+                        'App closed',
+                        'Aplicación cerrada',
+                      ),
               ),
             ],
           ),

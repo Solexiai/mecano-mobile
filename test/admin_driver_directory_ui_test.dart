@@ -25,6 +25,10 @@ class Drivers implements DriverRepository {
         fullName: 'Chauffeur $city',
         city: city,
         status: DriverStatus.approved,
+        // Granby has tapped GO; Montréal has not.
+        onlineStatus: city == 'Granby'
+            ? DriverOnlineStatus.online
+            : DriverOnlineStatus.offline,
         serviceRadiusKm: 40,
         acceptedVehicleCategories: const [],
         acceptedItemCategoryKeys: const [],
@@ -58,12 +62,15 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pump();
       expect(find.text('—'), findsOneWidget);
+      expect(find.text('Chauffeurs en service'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
+      // 2026-11-28: the card counts drivers on duty and opens that filter.
+      expect(find.text('Chauffeurs en service'), findsNothing);
       expect(
-        find.text('/fr/admin/chauffeurs?filter=connected'),
+        find.text('/fr/admin/chauffeurs?filter=in_service'),
         findsOneWidget,
       );
     },
@@ -104,13 +111,73 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chauffeur Montréal'), findsOneWidget);
       expect(find.text('Chauffeur Granby'), findsNothing);
-      final offline = find.widgetWithText(ChoiceChip, 'Hors ligne');
+      // The duty state comes from the driver record, not from presence.
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('driver-duty-Montréal'))).data,
+        'Hors service',
+      );
+      final offline = find.widgetWithText(ChoiceChip, 'Application fermée');
       await tester.ensureVisible(offline);
       await tester.tap(offline);
       await tester.pumpAndSettle();
       expect(find.text('Chauffeur Montréal'), findsNothing);
       expect(find.textContaining('Présence indisponible'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Hors ligne'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
+
+  // 2026-11-28 — "no driver can connect": a driver on duty with the phone in
+  // a pocket sends no presence signal and was listed as offline.
+  testWidgets('on-duty filter lists drivers who tapped GO without presence', (
+    tester,
+  ) async {
+    BackendLocator.driverRepositoryOverride = Drivers();
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final auth = FirebaseAuthProvider(backendConfigured: false)
+      ..debugForceSignedIn = true;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => LocaleProvider()),
+          ChangeNotifierProvider<FirebaseAuthProvider>.value(value: auth),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: AdminDriversListScreen(initialFilter: 'in_service'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Chauffeur Granby'), findsOneWidget);
+    expect(find.text('Chauffeur Montréal'), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('driver-duty-Granby'))).data,
+      'En service',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  test('on duty means approved and not off duty', () {
+    DriverProfileV2 driver(DriverStatus status, DriverOnlineStatus online) =>
+        DriverProfileV2(
+          uid: 'd',
+          fullName: 'D',
+          city: 'Granby',
+          status: status,
+          onlineStatus: online,
+          serviceRadiusKm: 40,
+          acceptedVehicleCategories: const [],
+          acceptedItemCategoryKeys: const [],
+          createdAt: DateTime(2026),
+        );
+    expect(isDriverOnDuty(driver(DriverStatus.approved, DriverOnlineStatus.online)), isTrue);
+    expect(isDriverOnDuty(driver(DriverStatus.approved, DriverOnlineStatus.onMission)), isTrue);
+    expect(isDriverOnDuty(driver(DriverStatus.approved, DriverOnlineStatus.offline)), isFalse);
+    expect(isDriverOnDuty(driver(DriverStatus.suspended, DriverOnlineStatus.online)), isFalse);
+  });
 }

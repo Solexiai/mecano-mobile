@@ -64,7 +64,13 @@ class DriverHomeHero extends StatelessWidget {
 
     final String title;
     final String subtitle;
-    if (onMission) {
+    if (p == null) {
+      // Profil pas encore reçu (2026-11-28) : l'écran affichait « Vous êtes
+      // hors service — Votre dossier doit être approuvé » pendant le
+      // chargement, même à un chauffeur approuvé et en service.
+      title = t('common_loading');
+      subtitle = '';
+    } else if (onMission) {
       title = t('driver_home_on_mission_title');
       subtitle = t('driver_home_on_mission_subtitle');
     } else if (online) {

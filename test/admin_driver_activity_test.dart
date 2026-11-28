@@ -24,6 +24,18 @@ void main() {
     expect(isDriverSurfacePath('/fr'), isFalse);
     expect(isDriverSurfacePath('/'), isFalse);
   });
+  test('on duty is read from the driver record, not from presence', () {
+    final drivers = driversInService([
+      (driverId: 'go', status: 'approved', onlineStatus: 'online'),
+      (driverId: 'job', status: 'approved', onlineStatus: 'on_mission'),
+      (driverId: 'off', status: 'approved', onlineStatus: 'offline'),
+      (driverId: 'suspended', status: 'suspended', onlineStatus: 'online'),
+      (driverId: 'old', status: 'approved', onlineStatus: null),
+      (driverId: '', status: 'approved', onlineStatus: 'online'),
+    ]);
+    expect(drivers.inService, {'go', 'job'});
+    expect(drivers.onMission, {'job'});
+  });
   final now = DateTime.utc(2026, 10, 19);
   test('presence deduplicates tabs and expires without new snapshots', () {
     final sessions = [
