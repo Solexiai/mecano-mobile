@@ -1,4 +1,5 @@
-import {readSchedulingPolicy,assertNoScheduledCommitments} from '../lib/driverScheduling';
+import {readSchedulingPolicy,assertNoScheduledCommitments,missionRequestedAt} from '../lib/driverScheduling';
+import {directMissionWindow} from '../lib/agendaDispatch';
 import { requireCompatibleVehicle } from "../lib/bookingServer";
 // -----------------------------------------------------------------------------
 // acceptDelivery — Cloud Function callable (driver). 🔒 CŒUR DE L'ATOMICITÉ.
@@ -132,8 +133,10 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
     }
 
     if(await readSchedulingPolicy(tx))throw failedPrecondition('La planification active exige une offre acceptée par le chauffeur avec confirmation de son créneau complet.');
-    await assertNoScheduledCommitments(tx,driverId);
     const mission = missionSnap.data()!;
+    // 2026-11-28 : seule une réservation de l'agenda qui chevauche cette
+    // livraison empêche l'assignation manuelle (avant : toute réservation future).
+    await assertNoScheduledCommitments(tx,driverId,directMissionWindow(mission,missionRequestedAt(mission),Date.now()));
     // Commercial price-first bookings (driver-judgement booking_snapshot,
     // 2026-10-22) follow the normal booking path; price-only requests stay
     // limited to authorized internal tests.

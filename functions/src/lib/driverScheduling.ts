@@ -1,8 +1,9 @@
 import { db, admin } from './admin';
 import { failedPrecondition, invalidArgument } from './errors';
-import { AgendaInterval, normalizeAgendaInterval, normalizeDriverAgenda, intervalIsAvailable } from './driverAgenda';
+import { AgendaInterval, DriverAgenda, normalizeAgendaInterval, normalizeDriverAgenda, intervalIsAvailable } from './driverAgenda';
 import { ServiceZonesConfig, isWithinServiceZones } from './serviceZones';
 import { MAX_BOOKING_DAYS_AHEAD } from './bookingHours';
+import { AGENDA_DISPATCH_MODE, AGENDA_POLICY_VERSION, AgendaSlot, directMissionWindow } from './agendaDispatch';
 /** PAY-08 : jamais au-delà de la fenêtre d'autorisation Stripe, quelle que soit la config. */
 export const MAX_SCHEDULING_ADVANCE_MINUTES = MAX_BOOKING_DAYS_AHEAD * 24 * 60;
 export interface SchedulingPolicy {
@@ -11,6 +12,28 @@ export interface SchedulingPolicy {
     duration_confirmation_approved: true;
     version: string;
     max_advance_minutes: number;
+    /**
+     * Réservation par l'agenda (2026-11-28, règle A) : le chauffeur n'a pas à
+     * être en service, sa base n'a pas à être vérifiée par un admin, et ses
+     * disponibilités inscrites ne sont pas exigées. Un blocage ou une autre
+     * réservation à la même heure refusent toujours l'acceptation.
+     */
+    agenda?: true;
+}
+/** Règles appliquées à une mission envoyée par l'agenda (lib/agendaAdvanceDispatch.ts). */
+export function agendaSchedulingPolicy(): SchedulingPolicy {
+    return { enabled: true, approved: true, duration_confirmation_approved: true, version: AGENDA_POLICY_VERSION,
+        max_advance_minutes: MAX_SCHEDULING_ADVANCE_MINUTES, agenda: true };
+}
+/**
+ * Planification applicable à CETTE mission : la politique globale si elle
+ * existe (interrupteur du 20 octobre, inchangé), sinon les règles de l'agenda
+ * si la mission a été envoyée par l'agenda, sinon aucune (envoi direct).
+ */
+export async function schedulingPolicyForMission(mission: Record<string, any> | undefined, tx?: FirebaseFirestore.Transaction): Promise<SchedulingPolicy | null> {
+    const global = await readSchedulingPolicy(tx);
+    if (global) return global;
+    return mission?.dispatch_mode === AGENDA_DISPATCH_MODE ? agendaSchedulingPolicy() : null;
 }
 export async function readSchedulingPolicy(tx?: FirebaseFirestore.Transaction): Promise<SchedulingPolicy | null> {
     const ref = db.doc('system_config/driver_scheduling');
@@ -90,15 +113,24 @@ export function locationInDriverZone(driver: Record<string, any>, location: Reco
 }
 /** All reads occur before the caller writes. The agenda root is the mutex for
  * concurrent bookings, availability edits, external busy refreshes and moves. */
-export async function prepareReservation(tx: FirebaseFirestore.Transaction, driverId: string, missionId: string, slot: ReservedSlot, now = Date.now()) {
+export async function prepareReservation(tx: FirebaseFirestore.Transaction, driverId: string, missionId: string, slot: ReservedSlot, now = Date.now(), options: { agendaRule?: boolean } = {}) {
     const root = db.doc('driver_agendas/' + driverId);
     const agendaDoc = await tx.get(root);
-    if (!agendaDoc.exists)
+    if (!agendaDoc.exists && !options.agendaRule)
         throw failedPrecondition('Déclarez vos disponibilités avant d’accepter.');
-    const agenda = normalizeDriverAgenda(agendaDoc.data());
+    // Règle A : un agenda absent, ou créé par une réservation seule, ne bloque rien.
+    let agenda: DriverAgenda = { windows: [], blocked: [] };
+    if (agendaDoc.exists) {
+        try { agenda = normalizeDriverAgenda(agendaDoc.data()); }
+        catch (error) { if (!options.agendaRule) throw error; }
+    }
     const before = agenda.recurrence?.pause_before_minutes ?? 0, after = agenda.recurrence?.pause_after_minutes ?? 0;
     const occupied = { start: new Date(Date.parse(slot.start) - before * 60000).toISOString(), end: new Date(Date.parse(slot.end) + after * 60000).toISOString() };
-    if (!intervalIsAvailable(agenda, occupied))
+    if (options.agendaRule) {
+        if (agenda.blocked.some(b => overlap(occupied, b)))
+            throw failedPrecondition('Vous avez bloqué cette période dans votre agenda.');
+    }
+    else if (!intervalIsAvailable(agenda, occupied))
         throw failedPrecondition('Ce créneau ne correspond plus à vos disponibilités.');
     const reservations = await tx.get(root.collection('reservations').where('active', '==', true));
     for (const doc of reservations.docs) {
@@ -115,7 +147,11 @@ export async function prepareReservation(tx: FirebaseFirestore.Transaction, driv
     const live = (await tx.get(db.doc('driver_locations/' + driverId))).data();
     if (typeof live?.active_delivery_id === 'string' && live.active_delivery_id !== missionId) {
         const active = (await tx.get(db.doc('delivery_requests/' + live.active_delivery_id))).data();
-        if (reservationStillActive(active, driverId) && (!active?.scheduling || overlap(occupied, active.scheduling)))
+        // Règle A : une livraison en direct en cours (sans créneau) n'empêche
+        // qu'une réservation qui commence pendant sa durée supposée.
+        const busy = active?.scheduling ? overlap(occupied, active.scheduling)
+            : !options.agendaRule || overlap(occupied, directMissionWindow(active ?? {}, missionRequestedAt(active ?? {}), now));
+        if (reservationStillActive(active, driverId) && busy)
             throw failedPrecondition('Votre mission active doit être terminée ou son créneau clarifié avant cette réservation.');
     }
     const external = await tx.get(db.doc('driver_calendar_busy/' + driverId));
@@ -140,14 +176,19 @@ export async function prepareReservation(tx: FirebaseFirestore.Transaction, driv
     };
 }
 
-/** A rollback must not let the legacy flow ignore already reserved future work. */
-export async function assertNoScheduledCommitments(tx:FirebaseFirestore.Transaction,uid:string):Promise<void>{
+/** A rollback must not let the legacy flow ignore already reserved future work.
+ * 2026-11-28 : avec `window` (le créneau supposé d'une livraison en direct,
+ * voir directMissionWindow), seule une réservation qui chevauche ce créneau
+ * refuse l'attribution ; un chauffeur réservé mardi peut donc livrer en
+ * direct aujourd'hui. Sans `window`, l'ancienne règle stricte s'applique. */
+export async function assertNoScheduledCommitments(tx:FirebaseFirestore.Transaction,uid:string,window?:AgendaSlot):Promise<void>{
  const root=db.doc('driver_agendas/'+uid);
  const agenda=await tx.get(root);if(!agenda.exists)return;
  const reservations=await tx.get(root.collection('reservations').where('active','==',true));
  for(const r of reservations.docs){
   if(Date.parse(r.data().end)<=Date.now())continue;
+  if(window&&!overlap(window,r.data() as AgendaInterval))continue;
   const mission=(await tx.get(db.doc('delivery_requests/'+r.id))).data();
-  if(reservationStillActive(mission,uid))throw failedPrecondition('Des missions programmées existent déjà. La planification doit être rétablie avant une nouvelle attribution.');
+  if(reservationStillActive(mission,uid))throw failedPrecondition(window?'Une réservation de votre agenda chevauche cette livraison.':'Des missions programmées existent déjà. La planification doit être rétablie avant une nouvelle attribution.');
  }
 }

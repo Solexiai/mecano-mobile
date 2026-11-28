@@ -21,6 +21,25 @@
 
 export const AGENDA_DISPATCH_DOC = "system_config/agenda_dispatch";
 
+/** Valeur de `dispatch_mode` posée sur une mission envoyée par l'agenda. */
+export const AGENDA_DISPATCH_MODE = "agenda";
+/**
+ * Version des règles de réservation par l'agenda. Elle est inscrite dans le
+ * créneau confirmé par le chauffeur (`scheduling.policy_version`) : une
+ * mission la porte tant qu'elle vit, même si l'interrupteur est refermé.
+ */
+export const AGENDA_POLICY_VERSION = "MOVIK-AGENDA-20261128-001";
+/** Un chauffeur peut partir vers le ramassage jusqu'à ce temps avant le début de son créneau. */
+export const AGENDA_START_LEAD_MS = 2 * 60 * 60_000;
+/**
+ * Livraison en direct acceptée par un chauffeur qui a des réservations : on
+ * suppose qu'elle l'occupe du moment présent jusqu'au ramassage, plus le
+ * trajet, plus cette marge (chargement et déchargement).
+ */
+export const DIRECT_MISSION_HANDLING_MS = 60 * 60_000;
+/** Durée supposée d'une livraison en direct dont le trajet est inconnu. */
+export const DIRECT_MISSION_UNKNOWN_MS = 3 * 60 * 60_000;
+
 /** `off` : fermé. `pilot` : comptes testeurs seulement. `all` : tout le monde. */
 export type AgendaDispatchMode = "off" | "pilot" | "all";
 
@@ -161,4 +180,23 @@ export function agendaHasConflict(
   reservations: readonly AgendaSlot[]
 ): boolean {
   return blocked.some((b) => overlaps(slot, b)) || reservations.some((r) => overlaps(slot, r));
+}
+
+/**
+ * Créneau supposé d'une livraison EN DIRECT (sans créneau confirmé), pour la
+ * comparer aux réservations de l'agenda du chauffeur : de maintenant jusqu'à
+ * la fin estimée.
+ */
+export function directMissionWindow(
+  mission: { estimated_duration_minutes?: unknown },
+  requestedAt: string | null,
+  nowMs: number
+): AgendaSlot {
+  const requested = requestedAt ? Date.parse(requestedAt) : NaN;
+  const pickup = Number.isFinite(requested) ? Math.max(nowMs, requested) : nowMs;
+  const route = mission.estimated_duration_minutes;
+  const end = typeof route === "number" && Number.isFinite(route) && route > 0
+    ? pickup + route * 60_000 + DIRECT_MISSION_HANDLING_MS
+    : pickup + DIRECT_MISSION_UNKNOWN_MS;
+  return { start: new Date(nowMs).toISOString(), end: new Date(end).toISOString() };
 }

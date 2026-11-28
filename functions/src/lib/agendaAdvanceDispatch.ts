@@ -25,6 +25,7 @@
 import { admin, db } from "./admin";
 import {
   AGENDA_DISPATCH_DOC,
+  AGENDA_DISPATCH_MODE,
   AGENDA_MAX_CANDIDATES,
   AGENDA_SEARCH_RETRY_MS,
   AgendaDispatchSettings,
@@ -44,8 +45,7 @@ import { isPilotUser, PILOT_ACCESS_DOC_ID, RUNTIME_FLAGS_COLLECTION } from "./ru
 import { DeliveryMissionDoc, MissionStatuses } from "./types";
 import { driverServesMissionCategory } from "./vehicleCategory";
 
-/** Valeur de `dispatch_mode` posée sur une mission envoyée par l'agenda. */
-export const AGENDA_DISPATCH_MODE = "agenda";
+export { AGENDA_DISPATCH_MODE };
 const NO_DRIVER_AVAILABLE = "no_driver_available";
 /** Une seule ronde d'offres à l'avance ; ensuite le client est avisé et peut relancer. */
 const AGENDA_MAX_ROUNDS = 1;

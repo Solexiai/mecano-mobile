@@ -5,7 +5,7 @@ import { db, admin } from '../lib/admin';
 import { requireSignedIn, requireAnyRole, isAdminOrAbove } from '../lib/auth';
 import { OPEN_FOR_ACCEPTANCE_STATUSES, PlatformRoles } from '../lib/types';
 import { invalidArgument, permissionDenied, failedPrecondition, notFound } from '../lib/errors';
-import { readSchedulingPolicy, confirmedSlot, prepareReservation, terminalScheduleStatuses, missionRequestedAt } from '../lib/driverScheduling';
+import { readSchedulingPolicy, schedulingPolicyForMission, confirmedSlot, prepareReservation, terminalScheduleStatuses, missionRequestedAt } from '../lib/driverScheduling';
 import { dispatchScheduledMission } from '../lib/scheduledDispatch';
 import { writeAuditLogInTransaction } from '../lib/audit';
 import { dispatchMission, MAX_DISPATCH_ROUNDS, NO_DRIVER_AVAILABLE } from './dispatchMissionToDrivers';
@@ -55,7 +55,7 @@ export const adjustDriverMissionSlot = onCall(async (request) => {
     const missionId = id(request.data?.missionId);
     await db.runTransaction(async (tx) => {
         const ref = db.doc('delivery_requests/' + missionId), m = (await tx.get(ref)).data();
-        const policy = await readSchedulingPolicy(tx);
+        const policy = await schedulingPolicyForMission(m, tx);
         if (!m)
             throw notFound('Mission introuvable.');
         if (m.driver_id !== ctx.uid)
@@ -67,7 +67,7 @@ export const adjustDriverMissionSlot = onCall(async (request) => {
         const slot = confirmedSlot(request.data.reservation, { ...m, requested_at: m.scheduling.pickup_at }, policy);
         if (slot.pickup_at !== m.scheduling.pickup_at)
             throw failedPrecondition('Un changement du rendez-vous client exige une demande révisée.');
-        const reservation = await prepareReservation(tx, ctx.uid, missionId, slot);
+        const reservation = await prepareReservation(tx, ctx.uid, missionId, slot, Date.now(), { agendaRule: policy.agenda === true });
         reservation.write();
         tx.update(ref, { scheduling: slot, duration_confirmation: { driver_id: ctx.uid, confirmed_at: admin.firestore.FieldValue.serverTimestamp(), policy_version: slot.policy_version } });
         writeAuditLogInTransaction(tx, { actorUserId: ctx.uid, actorRole: 'driver', action: 'driver_slot_adjusted', sourceFunction: 'adjustDriverMissionSlot', targetId: missionId, metadata: { policyVersion: policy.version } });
