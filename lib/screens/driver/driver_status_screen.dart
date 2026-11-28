@@ -27,6 +27,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../backend/backend_locator.dart';
 import '../../backend/models/driver_document.dart';
+import '../../backend/models/driver_payout_readiness.dart';
 import '../../backend/models/driver_profile_v2.dart';
 import '../../core/app_colors.dart';
 import '../../models/driver_document_slots.dart';
@@ -661,6 +662,9 @@ class _StatusCard extends StatelessWidget {
         return const [];
       case DriverStatus.approved:
         final isOnline = profile.onlineStatus == DriverOnlineStatus.online;
+        // 2026-11-28 : passer en service exige l'inscription terminée
+        // (documents validés, versements prêts) — même règle que le GO.
+        final blocker = isOnline ? null : driverGoBlocker(profile);
         return [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -681,13 +685,15 @@ class _StatusCard extends StatelessWidget {
                   child: Text(
                     isOnline
                         ? t('driver_status_online_label')
+                        : blocker != null
+                        ? t(driverGoBlockerMessageKey(blocker))
                         : t('driver_status_offline_label'),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 Switch(
                   value: isOnline,
-                  onChanged: busy ? null : onToggleOnline,
+                  onChanged: (busy || blocker != null) ? null : onToggleOnline,
                   activeThumbColor: AppColors.success,
                 ),
               ],

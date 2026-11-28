@@ -29,6 +29,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as ll;
 
+import '../../../../backend/models/driver_payout_readiness.dart';
 import '../../../../backend/models/driver_profile_v2.dart';
 import '../../../../core/app_colors.dart';
 import '../../../../models/enums.dart';
@@ -58,7 +59,10 @@ class DriverHomeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = profile;
     final status = p?.onlineStatus ?? DriverOnlineStatus.offline;
-    final canGoOnline = p?.status.canGoOnline ?? false;
+    // 2026-11-28 : GO seulement une fois l'inscription terminée (dossier
+    // approuvé, documents validés, versements prêts), pas seulement approuvé.
+    final blocker = driverGoBlocker(p);
+    final canGoOnline = blocker == null;
     final online = status == DriverOnlineStatus.online;
     final onMission = status == DriverOnlineStatus.onMission;
 
@@ -78,9 +82,9 @@ class DriverHomeHero extends StatelessWidget {
       subtitle = t('driver_home_online_subtitle');
     } else {
       title = t('driver_home_offline_title');
-      subtitle = canGoOnline
+      subtitle = blocker == null
           ? t('driver_home_offline_subtitle')
-          : t('driver_home_not_approved_subtitle');
+          : t(driverGoBlockerMessageKey(blocker));
     }
 
     final dotColor = onMission

@@ -143,6 +143,9 @@ export { submitDriverForReview } from "./functions/submitDriverForReview";
 
 // ---- Cron / fonctions planifiées ----
 export { detectExpiringDocuments } from "./functions/detectExpiringDocuments";
+// « En service » = connecté en direct (2026-11-28) : repasse hors service les
+// chauffeurs sans signal depuis 15 min ou dont l'inscription n'est pas finie.
+export { endInactiveDriverService } from "./functions/endInactiveDriverService";
 export { expireDriverPromotions } from "./functions/expireDriverPromotions";
 export { transitionFoundingDriverPeriods } from "./functions/transitionFoundingDriverPeriods";
 export { cleanupExpiredTrackingHistory } from "./functions/cleanupExpiredTrackingHistory";

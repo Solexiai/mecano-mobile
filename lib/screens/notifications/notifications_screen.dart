@@ -187,6 +187,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             context.go('/$locale/devenir-chauffeur/statut');
                             return;
                           }
+                          // Remis hors service par le serveur (2026-11-28) :
+                          // le tableau de bord porte le bouton GO.
+                          if (isDriver && n.type == 'driver_service_ended') {
+                            context.go('/$locale/fournisseur/tableau-de-bord');
+                            return;
+                          }
 
                           final missionId = n.missionId;
                           if (missionId == null || missionId.isEmpty) return;

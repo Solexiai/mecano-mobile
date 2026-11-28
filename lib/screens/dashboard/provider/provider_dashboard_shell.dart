@@ -334,7 +334,12 @@ class _ProviderDashboardShellState extends State<ProviderDashboardShell>
             builder: (context, snap) {
               final profile = snap.data;
               final online = profile?.onlineStatus == DriverOnlineStatus.online;
-              final canGoOnline = profile?.status.canGoOnline ?? false;
+              // 2026-11-28 : passer en service exige l'inscription terminée
+              // (même règle que le bouton GO) ; se mettre hors service reste
+              // toujours possible pour un chauffeur approuvé.
+              final canGoOnline = online
+                  ? (profile?.status.canGoOnline ?? false)
+                  : driverGoBlocker(profile) == null;
               // Phase 7, Bloc AB (AB-4, gap AB-4-B) — GAP RÉEL corrigé :
               // ces libellés étaient codés en dur en français
               // ("Disponible"/"Hors ligne"), donc affichés tels quels

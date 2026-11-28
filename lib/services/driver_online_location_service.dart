@@ -67,7 +67,12 @@ class DriverOnlineLocationService {
       if (!allowed) return;
       final settings = AndroidSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 50,
+        // 2026-11-28 : 0 (au lieu de 50 m) pour recevoir une position même
+        // à l'arrêt. Sans elle, un chauffeur stationné téléphone rangé
+        // n'envoyait plus rien et le serveur, qui exige un signal toutes
+        // les 15 min pour rester « en service », l'aurait remis hors
+        // service. `shouldSend` limite toujours l'envoi (2 min ou 100 m).
+        distanceFilter: 0,
         intervalDuration: const Duration(seconds: 60),
         foregroundNotificationConfig: ForegroundNotificationConfig(
           notificationTitle: title,
