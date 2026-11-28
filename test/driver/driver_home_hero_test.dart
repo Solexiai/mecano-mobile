@@ -145,6 +145,11 @@ void main() {
 
   testWidgets('profil inconnu : GO désactivé sans erreur', (tester) async {
     final calls = await _pump(tester, profile: null);
+    // 2026-11-28: while the profile loads, an approved driver on duty must
+    // not read "off duty, your file must be approved".
+    expect(find.text(_t('common_loading')), findsOneWidget);
+    expect(find.text(_t('driver_home_offline_title')), findsNothing);
+    expect(find.text(_t('driver_home_not_approved_subtitle')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('driver-home-go-button')));
     expect(calls, isEmpty);
     expect(tester.takeException(), isNull);
