@@ -107,6 +107,26 @@ void main() {
     await disposeBooking(t);
   });
 
+  testWidgets('photos access refused by the phone: a message, nothing stuck', (
+    t,
+  ) async {
+    final draft = testDraft()..items.clear();
+    final storage = MemoryBookingStorage(draft);
+    await pumpBooking(
+      t,
+      storage: storage,
+      api: TestBookingApi(),
+      photoIntakeEnabled: true,
+      photoPicker: () async => throw StateError('photo_access_denied'),
+    );
+    await tapBooking(t, 'Commencer par une photo');
+    expect(find.textContaining('accès aux photos'), findsOneWidget);
+    expect(find.byType(PhotoBookingItem), findsNothing);
+    expect(_enabled(t, 'photo-new-object'), isTrue);
+    expect(t.takeException(), isNull);
+    await disposeBooking(t);
+  });
+
   testWidgets('the plus button on an item follows the same rule', (t) async {
     final draft = testDraft()..items.clear();
     final storage = MemoryBookingStorage(draft);

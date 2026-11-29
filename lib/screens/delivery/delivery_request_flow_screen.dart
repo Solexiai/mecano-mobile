@@ -1083,7 +1083,22 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
       return;
     }
     final epoch = _epoch, uid = _uid, draftId = _draft.id;
-    final source = await _pickPhoto();
+    final BookingPhotoSource? source;
+    try {
+      source = await _pickPhoto();
+    } catch (_) {
+      // Access to the photos refused by the phone, or chooser unavailable.
+      if (mounted && epoch == _epoch) {
+        setState(() {
+          _message = tr(
+            'Le téléphone n’a pas donné accès aux photos. Autorisez l’accès dans ses réglages, ou continuez sans photo : votre demande est conservée.',
+            'The phone did not give access to the photos. Allow it in its settings, or continue without a photo: your request is kept.',
+            'El teléfono no dio acceso a las fotos. Permítelo en sus ajustes o continúa sin foto: tu solicitud se conserva.',
+          );
+        });
+      }
+      return;
+    }
     if (source == null ||
         !mounted ||
         epoch != _epoch ||
