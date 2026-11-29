@@ -45,6 +45,7 @@ class DeliveryRequestFlowScreen extends StatefulWidget {
     this.storage,
     this.photoIntakeEnabled = const bool.fromEnvironment('ENABLE_PHOTO_INTAKE'),
     this.photoUploader,
+    this.photoPicker,
     this.photoLoader,
   });
   final String locale;
@@ -52,7 +53,12 @@ class DeliveryRequestFlowScreen extends StatefulWidget {
   final BookingApi? api;
   final BookingDraftStorage? storage;
   final bool photoIntakeEnabled;
+  /// Test seam: a photo already chosen and prepared.
   final BookingPhotoUploader? photoUploader;
+
+  /// Test seam: the phone's photo chooser (null = closed without a photo; a
+  /// future that never completes = an old iPhone closing it silently).
+  final Future<BookingPhotoSource?> Function()? photoPicker;
   final BookingPhotoLoader? photoLoader;
   @override
   State<DeliveryRequestFlowScreen> createState() =>
@@ -1060,11 +1066,59 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
     super.dispose();
   }
 
-  Future<void> _startPhotoItem() async {
+  /// Opens the phone's photo chooser straight from the tap, then runs
+  /// [action] with the chosen photo as a busy step.
+  ///
+  /// The page is NOT busy while the chooser is open, and nothing is added to
+  /// the request before a photo is chosen: on an iPhone before iOS 16.4 (and
+  /// Chrome before 113) closing the chooser without a photo fires no event,
+  /// so anything waiting on it would wait forever, buttons greyed out until
+  /// the page is reloaded (2026-11-29).
+  Future<void> _withPhoto(
+    Future<void> Function(BookingPhotoUploader upload) action,
+  ) async {
+    if (_busy) return;
     if (_uid == null) {
-      await _login();
+      await _run(_login);
       return;
     }
+    final epoch = _epoch, uid = _uid, draftId = _draft.id;
+    final BookingPhotoSource? source;
+    try {
+      source = await _pickPhoto();
+    } catch (_) {
+      // Access to the photos refused by the phone, or chooser unavailable.
+      if (mounted && epoch == _epoch) {
+        setState(() {
+          _message = tr(
+            'Le téléphone n’a pas donné accès aux photos. Autorisez l’accès dans ses réglages, ou continuez sans photo : votre demande est conservée.',
+            'The phone did not give access to the photos. Allow it in its settings, or continue without a photo: your request is kept.',
+            'El teléfono no dio acceso a las fotos. Permítelo en sus ajustes o continúa sin foto: tu solicitud se conserva.',
+          );
+        });
+      }
+      return;
+    }
+    if (source == null ||
+        !mounted ||
+        epoch != _epoch ||
+        _uid != uid ||
+        _draft.id != draftId) {
+      return;
+    }
+    final chosen = source;
+    await _run(() async => action(await chosen()));
+  }
+
+  Future<BookingPhotoSource?> _pickPhoto() {
+    final picker = widget.photoPicker;
+    if (picker != null) return picker();
+    final uploader = widget.photoUploader;
+    if (uploader != null) return Future.value(() async => uploader);
+    return pickBookingPhoto();
+  }
+
+  Future<void> _startPhotoItem() => _withPhoto((upload) async {
     final epoch = _epoch, draftId = _draft.id;
     final existing = _photoMode
         ? _draft.items
@@ -1081,9 +1135,9 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
     if (existing == null) _addItem('other');
     final item = (existing ?? _draft.items.last) as Map;
     try {
-      await _addPhoto(item);
+      await _addPhoto(item, upload);
     } finally {
-      // Cancel/error only removes the untouched placeholder created by this action.
+      // A failed upload only removes the untouched placeholder created here.
       if (existing == null &&
           mounted &&
           epoch == _epoch &&
@@ -1095,7 +1149,7 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
         await _save();
       }
     }
-  }
+  });
 
   Widget _photoItemAction({bool another = false}) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1124,7 +1178,7 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
                       (item) => isEmptyPhotoBookingItem(item as Map),
                     ))
             ? null
-            : () => _run(_startPhotoItem),
+            : _startPhotoItem,
       ),
       Text(
         tr(
@@ -1137,25 +1191,11 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
     ],
   );
 
-  Future<void> _addPhoto(Map item) async {
-    if (_uid == null) {
-      await _login();
-      return;
-    }
+  Future<void> _addPhoto(Map item, BookingPhotoUploader upload) async {
+    if (_uid == null) return;
     final uid = _uid!, draftId = _draft.id, epoch = _epoch;
     final photos = item['photos'] as List? ?? <String>[];
-    if (photos.length >= 3) return;
-    // Safari requires the picker to remain tied to the user's gesture.
-    // Select locally first; saving/ownership checks still precede the upload.
-    final upload = widget.photoUploader ?? await selectBookingPhotoUpload();
-    if (upload == null ||
-        !mounted ||
-        epoch != _epoch ||
-        _uid != uid ||
-        draftId != _draft.id ||
-        !_draft.items.contains(item)) {
-      return;
-    }
+    if (photos.length >= 3 || !_draft.items.contains(item)) return;
     await _save();
     if (_saveError != null ||
         !mounted ||
@@ -2005,7 +2045,7 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
           _draft.items.remove(item);
           _changed();
         },
-        onAddPhoto: () => _run(() => _addPhoto(item)),
+        onAddPhoto: () => _withPhoto((upload) => _addPhoto(item, upload)),
       );
     }
     Widget number(String key, String label) => SizedBox(
@@ -2216,14 +2256,7 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
               ),
               onPressed: (item['photos'] as List? ?? []).length >= 3
                   ? null
-                  : () => _run(() async {
-                      if (_uid == null) {
-                        await _login();
-                        return;
-                      }
-                      // Picker first (iOS Safari user-gesture rule), then save.
-                      final upload = await selectBookingPhotoUpload();
-                      if (upload == null) return;
+                  : () => _withPhoto((upload) async {
                       await _save();
                       if (_saveError != null || !mounted) return;
                       final photos = item['photos'] as List? ?? <String>[];
