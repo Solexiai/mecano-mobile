@@ -1106,7 +1106,8 @@ class _DeliveryRequestFlowScreenState extends State<DeliveryRequestFlowScreen>
         _draft.id != draftId) {
       return;
     }
-    await _run(() async => action(await source()));
+    final chosen = source;
+    await _run(() async => action(await chosen()));
   }
 
   Future<BookingPhotoSource?> _pickPhoto() {
