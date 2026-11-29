@@ -55,3 +55,37 @@ bool isDriverReadyToDeliver(DriverProfileV2 p) =>
     p.status == DriverStatus.approved &&
     p.documentsAllValid &&
     driverPayoutReadiness(p) == DriverPayoutReadiness.ready;
+
+/// Ce qui empêche un chauffeur d'appuyer sur GO (2026-11-28, Daniel : « si un
+/// chauffeur n'a pas fini son inscription, il ne peut pas peser sur GO »).
+/// Même règle que le serveur (`registrationGap`, driverLiveService.ts), qui
+/// repasse hors service tout chauffeur en ligne à qui il manque une étape.
+enum DriverGoBlocker {
+  /// Dossier pas (ou plus) approuvé par Movi-K.
+  notApproved,
+
+  /// Dossier approuvé, mais un document n'est pas (ou plus) valide.
+  documents,
+
+  /// Versements Stripe pas prêts : il ne pourrait pas être payé.
+  payouts,
+}
+
+/// Null = inscription terminée, le chauffeur peut passer en service.
+DriverGoBlocker? driverGoBlocker(DriverProfileV2? p) {
+  if (p == null || p.status != DriverStatus.approved) {
+    return DriverGoBlocker.notApproved;
+  }
+  if (!p.documentsAllValid) return DriverGoBlocker.documents;
+  if (driverPayoutReadiness(p) != DriverPayoutReadiness.ready) {
+    return DriverGoBlocker.payouts;
+  }
+  return null;
+}
+
+/// Clé du texte qui dit au chauffeur ce qu'il lui reste à faire.
+String driverGoBlockerMessageKey(DriverGoBlocker blocker) => switch (blocker) {
+  DriverGoBlocker.notApproved => 'driver_home_not_approved_subtitle',
+  DriverGoBlocker.documents => 'driver_home_documents_subtitle',
+  DriverGoBlocker.payouts => 'driver_home_payouts_subtitle',
+};

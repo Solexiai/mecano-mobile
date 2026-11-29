@@ -26,9 +26,11 @@ class AdminDriverPresenceCard extends StatelessWidget {
       builder: (context, open) {
         final details = <String>[
           _copy(
-            'Ont appuyé sur GO : ils reçoivent les demandes',
-            'Tapped GO: they receive requests',
-            'Pulsaron GO: reciben solicitudes',
+            // 2026-11-28 : le serveur repasse hors service tout chauffeur
+            // sans signal depuis 15 min (endInactiveDriverService).
+            'Connectés en direct (signal de moins de 15 min) : ils reçoivent les demandes',
+            'Live (signal within 15 min): they receive requests',
+            'En directo (señal de menos de 15 min): reciben solicitudes',
           ),
           if (service != null && service.onMission.isNotEmpty)
             _copy(

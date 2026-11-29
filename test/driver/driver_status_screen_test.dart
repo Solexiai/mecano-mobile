@@ -329,6 +329,11 @@ DriverProfileV2 _withStatus(DriverProfileV2 p, DriverStatus status) {
     documentsRequiredAt: p.documentsRequiredAt,
     suspensionReason: p.suspensionReason,
     suspendedAt: p.suspendedAt,
+    documentsAllValid: p.documentsAllValid,
+    stripeConnectedAccountId: p.stripeConnectedAccountId,
+    stripeConnectedAccountEnvironment: p.stripeConnectedAccountEnvironment,
+    stripeChargesEnabled: p.stripeChargesEnabled,
+    stripePayoutsEnabled: p.stripePayoutsEnabled,
   );
 }
 
@@ -358,6 +363,11 @@ DriverProfileV2 _withOnlineStatus(
     documentsRequiredAt: p.documentsRequiredAt,
     suspensionReason: p.suspensionReason,
     suspendedAt: p.suspendedAt,
+    documentsAllValid: p.documentsAllValid,
+    stripeConnectedAccountId: p.stripeConnectedAccountId,
+    stripeConnectedAccountEnvironment: p.stripeConnectedAccountEnvironment,
+    stripeChargesEnabled: p.stripeChargesEnabled,
+    stripePayoutsEnabled: p.stripePayoutsEnabled,
   );
 }
 
@@ -383,6 +393,13 @@ DriverProfileV2 _buildProfile({
     rejectionReason: rejectionReason,
     suspensionReason: suspensionReason,
     suspensionMode: suspensionMode,
+    // Un dossier approuvé de ces tests a terminé son inscription (documents
+    // validés, versements prêts) : c'est ce qui permet de passer en service.
+    documentsAllValid: status == DriverStatus.approved,
+    stripeConnectedAccountId: status == DriverStatus.approved ? 'acct_ready' : null,
+    stripeConnectedAccountEnvironment: status == DriverStatus.approved ? 'live' : null,
+    stripeChargesEnabled: status == DriverStatus.approved,
+    stripePayoutsEnabled: status == DriverStatus.approved,
   );
 }
 
