@@ -201,6 +201,13 @@ const Map<String, Map<String, String>> _copy = {
     'en': 'The photo could not be analyzed. Choose the weight above.',
     'es': 'No se pudo analizar la foto. Elige el peso arriba.',
   },
+  // Photo que le navigateur ne sait pas lire : HEIC d'iPhone ouvert dans un
+  // navigateur Android ou Windows, fichier qui n'est pas une image.
+  'photo_format': {
+    'fr': 'Votre navigateur n’a pas pu lire cette photo. Prenez-en une nouvelle avec l’appareil photo, ou choisissez le poids ci-dessus.',
+    'en': 'Your browser could not read this photo. Take a new one with the camera, or choose the weight above.',
+    'es': 'Tu navegador no pudo leer esta foto. Toma una nueva con la cámara o elige el peso arriba.',
+  },
   'nav_home': {'fr': 'Accueil', 'en': 'Home', 'es': 'Inicio'},
   'nav_delivery': {'fr': 'Livraison', 'en': 'Delivery', 'es': 'Entrega'},
   'nav_pricing': {'fr': 'Tarifs', 'en': 'Pricing', 'es': 'Precios'},
@@ -536,9 +543,10 @@ const _script = r'''
       sayPhoto(fill(C.photoFound, { label: r.label, weight: C.weightNames[r.weight] }));
       track('estimate_photo_recognized', { weight: r.weight });
       if (norm(form.elements['de'].value) && norm(form.elements['a'].value)) estimate();
-    }).catch(function () {
-      sayPhoto(C.photoError, true);
-      track('estimate_photo_error', { reason: 'client' });
+    }).catch(function (error) {
+      var unreadable = error && (error.message === 'format' || error.message === 'empty');
+      sayPhoto(unreadable ? C.photoFormat : C.photoError, true);
+      track('estimate_photo_error', { reason: unreadable ? 'format' : 'client' });
     }).then(function () { photoBusy = false; });
   }
   if (photoLink && fileInput) {
@@ -612,6 +620,7 @@ String renderEstimatePage(String indexHtml, String locale) {
     'photoFound': _c('photo_found', locale),
     'photoUnsure': _c('photo_unsure', locale),
     'photoError': _c('photo_error', locale),
+    'photoFormat': _c('photo_format', locale),
     'km': _c('km', locale),
     'range': _c('range', locale),
     'single': _c('single', locale),

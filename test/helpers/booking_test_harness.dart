@@ -298,6 +298,7 @@ Future<void> pumpBooking(
   ThemeData? theme,
   bool photoIntakeEnabled = false,
   BookingPhotoUploader? photoUploader,
+  Future<BookingPhotoSource?> Function()? photoPicker,
   BookingPhotoLoader? photoLoader,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -313,6 +314,7 @@ Future<void> pumpBooking(
           storage: storage,
           photoIntakeEnabled: photoIntakeEnabled,
           photoUploader: photoUploader,
+          photoPicker: photoPicker,
           photoLoader: photoLoader,
         ),
       ),
