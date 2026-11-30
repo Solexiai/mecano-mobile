@@ -247,9 +247,10 @@ class _DriverPresenceViewState extends State<DriverPresenceView> {
 }
 
 /// Chauffeurs « en service » : approuvés, qui ont appuyé sur GO (`online`) ou
-/// qui livrent (`on_mission`). C'est l'état que lit le dispatch : un chauffeur
-/// en service reçoit les demandes même téléphone verrouillé. À ne pas
-/// confondre avec la présence ci-dessus (application ouverte à l'écran).
+/// qui livrent (`on_mission`). C'est l'état que lit le dispatch. Depuis le
+/// 2026-11-28, le serveur remet hors service un chauffeur `online` sans
+/// signal depuis 15 min (endInactiveDriverService). À ne pas confondre avec
+/// la présence ci-dessus (application ouverte à l'écran, moins de 90 s).
 bool isDriverInService(String? status, String? onlineStatus) =>
     status == 'approved' &&
     (onlineStatus == 'online' || onlineStatus == 'on_mission');
