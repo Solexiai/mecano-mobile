@@ -34,6 +34,7 @@ import { sendDeliveryOfferPush } from "../lib/pushNotifications";
 import { OfferCompensationPreview, previewOfferCompensations } from "../lib/offerCompensationPreview";
 import { driverServesMissionCategory } from "../lib/vehicleCategory";
 import { driverWithinDispatchRadius, pickupPoint } from "../lib/dispatchDistance";
+import { dispatchAgendaMission } from "../lib/agendaAdvanceDispatch";
 
 // 2026-10-29 (recette avec Daniel) : 45 s -> 10 min. Avec 45 s et 3 rondes,
 // une demande abandonnait la recherche en ~4 minutes : un chauffeur à temps
@@ -110,6 +111,11 @@ export async function dispatchMission(missionId: string, mission: DeliveryMissio
   const snapshot = 'pricing_snapshot' in mission ? mission.pricing_snapshot : undefined;
   if (snapshot && typeof snapshot === 'object' && 'pre_assignment' in snapshot && snapshot.pre_assignment &&
       !mission.booking_snapshot) return;
+  // Réservation à l'avance offerte selon l'agenda (2026-11-28). Interrupteur
+  // `system_config/agenda_dispatch`, fermé par défaut : tant qu'il l'est,
+  // cet appel retourne `false` après une seule lecture et rien ne change
+  // ci-dessous. Voir lib/agendaAdvanceDispatch.ts.
+  if (await dispatchAgendaMission(missionId, mission)) return;
   // 🔒 Phase 7, Bloc Y (Y-1/Y-2) — un correlation_id + timer couvrent tout
   // le cycle de dispatch (recherche -> succès|aucun candidat), pour rendre
   // "dispatch échoué" (aucun chauffeur trouvé) observable/alertable côté
@@ -331,6 +337,10 @@ export async function offerOpenMissionToDriver(missionId: string, driverId: stri
         current.assignment_mode === "internal_test") return null;
     const until = current.offered_until;
     if (!(until instanceof admin.firestore.Timestamp) || until.toMillis() <= Date.now()) return null;
+    // Une ronde à l'avance (lib/agendaAdvanceDispatch.ts) reste ouverte bien
+    // plus longtemps qu'une ronde directe et a ses propres candidats (agenda,
+    // comptes testeurs) : un chauffeur qui passe en service ne s'y greffe pas.
+    if (until.toMillis() - Date.now() > OFFER_EXPIRY_MS) return null;
     const already = Array.isArray(current.offered_driver_ids) ? (current.offered_driver_ids as string[]) : [];
     if (already.includes(driverId)) return null;
     const prior = await tx.get(db.collection("delivery_offers")

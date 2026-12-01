@@ -1,4 +1,5 @@
-import { readSchedulingPolicy, assertNoScheduledCommitments, confirmedSlot, prepareReservation, locationInDriverZone, missionRequestedAt } from '../lib/driverScheduling';
+import { schedulingPolicyForMission, assertNoScheduledCommitments, confirmedSlot, prepareReservation, locationInDriverZone, missionRequestedAt } from '../lib/driverScheduling';
+import { directMissionWindow } from '../lib/agendaDispatch';
 import { createHash } from 'crypto';
 import { requireCompatibleVehicle } from "../lib/bookingServer";
 // -----------------------------------------------------------------------------
@@ -127,7 +128,10 @@ export const acceptDelivery = onCall<AcceptDeliveryRequest>(
     }
 
     const mission = missionSnap.data()!;
-    const schedulingPolicy = await readSchedulingPolicy(tx);
+    // Planification de CETTE mission : politique globale (absente en
+    // production), ou règles de l'agenda si la mission a été envoyée par
+    // l'agenda (2026-11-28). Envoi direct : null, comme avant.
+    const schedulingPolicy = await schedulingPolicyForMission(mission, tx);
     const fingerprint = createHash('sha256').update(JSON.stringify({
       reservation:request.data.reservation??null,vehicle:request.data.vehicleId??null,
       expected:request.data.expectedDriverOfferMinor??null,
@@ -145,15 +149,19 @@ export const acceptDelivery = onCall<AcceptDeliveryRequest>(
         applicationFee:0,quoteId:mission.active_quote_id as string,
         internalTest:isAuthorizedInternalTestMission(mission)};
     }
-    if(!schedulingPolicy)await assertNoScheduledCommitments(tx,driverId);
+    // Envoi direct : refusé seulement si une réservation de l'agenda du
+    // chauffeur chevauche cette livraison (aucune réservation = rien à lire).
+    if(!schedulingPolicy)await assertNoScheduledCommitments(tx,driverId,directMissionWindow(mission,missionRequestedAt(mission),Date.now()));
     const reservedSlot = schedulingPolicy ? confirmedSlot(request.data.reservation, mission, schedulingPolicy) : null;
     if(!schedulingPolicy && request.data.reservation)throw failedPrecondition('La planification n’est pas encore autorisée.');
-    const agendaReservation = reservedSlot ? await prepareReservation(tx,driverId,missionId,reservedSlot) : null;
+    const agendaReservation = reservedSlot ? await prepareReservation(tx,driverId,missionId,reservedSlot,Date.now(),{agendaRule:schedulingPolicy?.agenda===true}) : null;
     const allOffers = schedulingPolicy ? await tx.get(db.collection('delivery_offers').where('mission_id','==',missionId)) : null;
     if(schedulingPolicy && !allOffers!.docs.some(d=>d.data().driver_id===driverId&&d.data().status==='pending'&&d.data().expires_at?.toMillis()>Date.now())){
       throw failedPrecondition('Cette offre est indisponible ou expirée.');
     }
-    if(schedulingPolicy){
+    // Réservation par l'agenda : le chauffeur peut accepter hors service, et
+    // l'offre qu'il détient (vérifiée ci-dessus) tient lieu de contrôle de zone.
+    if(schedulingPolicy && !schedulingPolicy.agenda){
       if(driverSnap.data()!.online_status!=='online')throw failedPrecondition('Passez en ligne avant d’accepter une offre.');
       const [zones,location] = await Promise.all([tx.get(db.doc('system_config/service_zones')),tx.get(db.doc('driver_locations/'+driverId))]);
       if(!locationInDriverZone(driverSnap.data()!,location.data(),mission.pickup_address,zones.data() as any))throw failedPrecondition('La mission est hors de votre zone admissible.');
