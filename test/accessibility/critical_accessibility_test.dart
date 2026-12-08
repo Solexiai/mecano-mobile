@@ -66,6 +66,12 @@ DriverProfileV2 _buildApprovedProfile() {
     acceptedItemCategoryKeys: const ['cat_furniture'],
     createdAt: DateTime(2024, 1, 1),
     onlineStatus: DriverOnlineStatus.offline,
+    // Inscription terminée : documents validés, versements prêts (GO permis).
+    documentsAllValid: true,
+    stripeConnectedAccountId: 'acct_ready',
+    stripeConnectedAccountEnvironment: 'live',
+    stripeChargesEnabled: true,
+    stripePayoutsEnabled: true,
   );
 }
 

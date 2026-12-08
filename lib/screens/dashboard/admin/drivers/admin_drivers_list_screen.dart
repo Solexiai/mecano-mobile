@@ -248,9 +248,9 @@ class _AdminDriversListScreenState extends State<AdminDriversListScreen> {
                       'Presencia no disponible: estado sin confirmar.',
                     )
                   : _copy(
-                      'En service = le chauffeur a appuyé sur GO : il reçoit les demandes, même téléphone verrouillé. Application ouverte = espace chauffeur à l’écran, signal reçu depuis moins de 90 s (l’admin et le site ne comptent pas).',
-                      'On duty = the driver tapped GO and receives requests, even with the phone locked. App open = driver area on screen, signal received within 90 s (admin and website do not count).',
-                      'En servicio = el conductor pulsó GO y recibe solicitudes, incluso con el teléfono bloqueado. Aplicación abierta = espacio del conductor en pantalla, señal de menos de 90 s (el admin y el sitio no cuentan).',
+                      'En service = le chauffeur a appuyé sur GO et son application a donné un signal depuis moins de 15 min : il reçoit les demandes. Sans signal, il repasse hors service. Application ouverte = espace chauffeur à l’écran, signal reçu depuis moins de 90 s (l’admin et le site ne comptent pas).',
+                      'On duty = the driver tapped GO and their app sent a signal within the last 15 min: they receive requests. Without a signal, they go back off duty. App open = driver area on screen, signal received within 90 s (admin and website do not count).',
+                      'En servicio = el conductor pulsó GO y su aplicación dio señal hace menos de 15 min: recibe solicitudes. Sin señal, vuelve a estar fuera de servicio. Aplicación abierta = espacio del conductor en pantalla, señal de menos de 90 s (el admin y el sitio no cuentan).',
                     ),
             ),
             const SizedBox(height: 20),

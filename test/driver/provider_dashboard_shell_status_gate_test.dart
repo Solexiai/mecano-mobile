@@ -58,6 +58,7 @@ const _driverId = 'driver_gate_test_001';
 DriverProfileV2 _buildProfile({
   required DriverStatus status,
   DriverOnlineStatus onlineStatus = DriverOnlineStatus.offline,
+  bool payoutsReady = true,
 }) {
   return DriverProfileV2(
     uid: _driverId,
@@ -69,6 +70,12 @@ DriverProfileV2 _buildProfile({
     acceptedItemCategoryKeys: const ['cat_furniture'],
     createdAt: DateTime(2024, 1, 1),
     onlineStatus: onlineStatus,
+    // Inscription terminée : documents validés, versements prêts (GO permis).
+    documentsAllValid: true,
+    stripeConnectedAccountId: 'acct_ready',
+    stripeConnectedAccountEnvironment: 'live',
+    stripeChargesEnabled: payoutsReady,
+    stripePayoutsEnabled: payoutsReady,
     suspensionReason: status == DriverStatus.suspended ? 'Test F-2' : null,
     suspendedAt: status == DriverStatus.suspended ? DateTime(2024, 6, 1) : null,
   );
@@ -213,6 +220,31 @@ void main() {
     (tester) async {
       final fakeRepo = _FakeDriverRepository(
         _buildProfile(status: DriverStatus.suspended),
+      );
+      BackendLocator.driverRepositoryOverride = fakeRepo;
+
+      await tester.pumpWidget(_wrap(_signedInDriver()));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+
+      final switchFinder = find.byType(Switch);
+      expect(switchFinder, findsOneWidget);
+      final switchWidget = tester.widget<Switch>(switchFinder);
+      expect(switchWidget.value, isFalse);
+      expect(switchWidget.onChanged, isNull);
+
+      await tester.tap(switchFinder, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(fakeRepo.setDriverOnlineStatusCallCount, 0);
+    },
+  );
+
+  testWidgets(
+    '2026-11-28 : chauffeur approved sans versements prêts (inscription non terminée) -> Switch désactivé, impossible de passer online',
+    (tester) async {
+      final fakeRepo = _FakeDriverRepository(
+        _buildProfile(status: DriverStatus.approved, payoutsReady: false),
       );
       BackendLocator.driverRepositoryOverride = fakeRepo;
 

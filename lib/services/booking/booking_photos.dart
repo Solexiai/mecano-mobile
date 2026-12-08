@@ -13,10 +13,19 @@ typedef BookingPhotoUploader =
       required int slot,
     });
 
-/// Open the native picker directly from the user's gesture, before network I/O.
-/// No capture attribute on web: the browser offers camera/library as supported.
-/// The returned upload action must only run after draft ownership is saved.
-Future<BookingPhotoUploader?> selectBookingPhotoUpload() async {
+/// A photo chosen on the device, still to be checked and reduced. Calling it
+/// may throw [BookingPhotoFormatException].
+typedef BookingPhotoSource = Future<BookingPhotoUploader> Function();
+
+/// Opens the phone's photo chooser. Call it straight from the tap, before any
+/// network I/O: Safari on iPhone and Chrome on Android only open the chooser
+/// from a user gesture. No capture attribute on web: the browser offers
+/// camera and library as supported.
+///
+/// On an iPhone before iOS 16.4, and in Chrome before 113, closing the
+/// chooser without choosing fires no event at all, so the returned future may
+/// NEVER complete. Callers must not hold a busy state or a placeholder on it.
+Future<BookingPhotoSource?> pickBookingPhoto() async {
   final file = await ImagePicker().pickImage(
     source: ImageSource.gallery,
     maxWidth: kIsWeb ? null : 1600,
@@ -26,6 +35,12 @@ Future<BookingPhotoUploader?> selectBookingPhotoUpload() async {
     imageQuality: kIsWeb ? null : 82,
   );
   if (file == null) return null;
+  return () => prepareBookingPhotoUpload(file);
+}
+
+/// Checks and reduces a chosen photo; the returned upload action must only
+/// run after draft ownership is saved.
+Future<BookingPhotoUploader> prepareBookingPhotoUpload(XFile file) async {
   if (await file.length() > maxBookingPhotoInputBytes) {
     throw const BookingPhotoFormatException(BookingPhotoFailure.inputTooLarge);
   }
@@ -42,6 +57,12 @@ Future<BookingPhotoUploader?> selectBookingPhotoUpload() async {
         .putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
     return path;
   };
+}
+
+/// Chooser, check and reduction in one step (driver app, proofs).
+Future<BookingPhotoUploader?> selectBookingPhotoUpload() async {
+  final source = await pickBookingPhoto();
+  return source == null ? null : source();
 }
 
 Future<String?> uploadBookingPhoto({

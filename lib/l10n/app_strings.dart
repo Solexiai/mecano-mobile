@@ -1023,9 +1023,11 @@ class AppStrings {
       'es': 'Está en servicio',
     },
     'driver_home_online_subtitle': {
-      'fr': 'Les demandes de votre zone apparaissent ci-dessous et vous recevez une notification.',
-      'en': 'Requests in your area appear below and you get a notification.',
-      'es': 'Las solicitudes de su zona aparecen abajo y recibe una notificación.',
+      // 2026-11-28 : « en service » = connecté en direct (15 min sans signal
+      // = hors service, voir endInactiveDriverService côté serveur).
+      'fr': 'Les demandes de votre zone apparaissent ci-dessous. Gardez Movi-K ouvert : après 15 minutes sans signal, vous repassez hors service.',
+      'en': 'Requests in your area appear below. Keep Movi-K open: after 15 minutes without a signal, you go back off duty.',
+      'es': 'Las solicitudes de su zona aparecen abajo. Mantenga Movi-K abierto: tras 15 minutos sin señal, vuelve a estar fuera de servicio.',
     },
     'driver_home_on_mission_title': {
       'fr': 'Mission en cours',
@@ -1041,6 +1043,17 @@ class AppStrings {
       'fr': 'Votre dossier doit être approuvé avant de passer en service.',
       'en': 'Your file must be approved before you can go on duty.',
       'es': 'Su expediente debe ser aprobado antes de ponerse en servicio.',
+    },
+    // 2026-11-28 (Daniel) : GO seulement une fois l'inscription terminée.
+    'driver_home_documents_subtitle': {
+      'fr': 'Vos documents doivent être validés avant de passer en service.',
+      'en': 'Your documents must be validated before you can go on duty.',
+      'es': 'Sus documentos deben ser validados antes de ponerse en servicio.',
+    },
+    'driver_home_payouts_subtitle': {
+      'fr': 'Terminez la configuration de vos versements (onglet Profil) avant de passer en service.',
+      'en': 'Finish setting up your payouts (Profile tab) before you can go on duty.',
+      'es': 'Termine de configurar sus pagos (pestaña Perfil) antes de ponerse en servicio.',
     },
     'driver_home_go_offline': {
       'fr': 'Passer hors service',
@@ -1846,6 +1859,24 @@ class AppStrings {
       'fr': 'Movi-K a besoin de pièces pour continuer la vérification de votre dossier. Ouvrez votre dossier pour voir lesquelles.',
       'en': 'Movi-K needs documents to continue reviewing your file. Open your file to see which ones.',
       'es': 'Movi-K necesita documentos para continuar la verificación de tu expediente. Abre tu expediente para ver cuáles.',
+    },
+    // 2026-11-28 : « en service » = connecté en direct. Le serveur repasse
+    // hors service un chauffeur sans signal depuis 15 min (ou à qui il manque
+    // une étape d'inscription) et le lui dit ici.
+    'notif_driver_service_ended_title': {
+      'fr': 'Vous êtes hors service',
+      'en': 'You are off duty',
+      'es': 'Está fuera de servicio',
+    },
+    'notif_driver_service_ended_body': {
+      'fr': 'Movi-K ne recevait plus de signal de votre application. Ouvrez Movi-K et appuyez sur GO pour recevoir des demandes.',
+      'en': 'Movi-K stopped receiving a signal from your app. Open Movi-K and press GO to receive requests.',
+      'es': 'Movi-K dejó de recibir señal de su aplicación. Abra Movi-K y pulse GO para recibir solicitudes.',
+    },
+    'notif_driver_service_incomplete_body': {
+      'fr': 'Votre inscription n’est pas terminée. Ouvrez votre tableau de bord pour voir ce qu’il reste à faire.',
+      'en': 'Your registration is not complete. Open your dashboard to see what is left to do.',
+      'es': 'Su inscripción no está completa. Abra su panel para ver lo que falta.',
     },
     'notif_driver_tip_received_title': {
       'fr': 'Pourboire reçu 🎉',

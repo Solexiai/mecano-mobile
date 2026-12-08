@@ -16,6 +16,8 @@ DriverProfileV2 _profile({
   DriverStatus status = DriverStatus.approved,
   DriverOnlineStatus online = DriverOnlineStatus.offline,
   bool located = false,
+  bool documentsValid = true,
+  bool payoutsReady = true,
 }) => DriverProfileV2(
   uid: 'driver-1',
   baseLat: located ? 45.4 : null,
@@ -28,6 +30,12 @@ DriverProfileV2 _profile({
   acceptedItemCategoryKeys: const ['cat_furniture'],
   createdAt: DateTime(2026, 1, 1),
   onlineStatus: online,
+  // Inscription terminée par défaut : documents validés, versements prêts.
+  documentsAllValid: documentsValid,
+  stripeConnectedAccountId: 'acct_ready',
+  stripeConnectedAccountEnvironment: 'live',
+  stripeChargesEnabled: payoutsReady,
+  stripePayoutsEnabled: payoutsReady,
 );
 
 String _t(String key) => AppStrings.t(key, 'fr');
@@ -77,6 +85,37 @@ void main() {
     expect(find.text(_t('driver_home_not_approved_subtitle')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('driver-home-go-button')));
     expect(calls, isEmpty);
+  });
+
+  testWidgets('approuvé mais documents non validés : GO désactivé, on dit quoi faire', (
+    tester,
+  ) async {
+    final calls = await _pump(tester, profile: _profile(documentsValid: false));
+    expect(find.text(_t('driver_home_documents_subtitle')), findsOneWidget);
+    expect(find.text(_t('driver_home_offline_subtitle')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('driver-home-go-button')));
+    expect(calls, isEmpty);
+  });
+
+  testWidgets('approuvé mais versements non prêts : GO désactivé, on dit quoi faire', (
+    tester,
+  ) async {
+    final calls = await _pump(tester, profile: _profile(payoutsReady: false));
+    expect(find.text(_t('driver_home_payouts_subtitle')), findsOneWidget);
+    expect(find.text(_t('driver_home_offline_subtitle')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('driver-home-go-button')));
+    expect(calls, isEmpty);
+  });
+
+  testWidgets('en service sans inscription terminée : peut toujours passer hors service', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      profile: _profile(online: DriverOnlineStatus.online, payoutsReady: false),
+    );
+    await tester.tap(find.byKey(const ValueKey('driver-home-offline-button')));
+    expect(calls, [false]);
   });
 
   testWidgets('en service : pilule « Passer hors service »', (tester) async {
