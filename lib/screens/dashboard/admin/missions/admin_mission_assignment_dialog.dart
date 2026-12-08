@@ -53,7 +53,12 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
       if (!mounted) return;
       setState(() {
         _isSuperAdmin = superAdmin;
-        _internalTest = superAdmin;
+        // 2026-12-08 : mode RÉEL par défaut. Avant le lancement, la fenêtre
+        // s'ouvrait en « test interne » pour un super-administrateur ; avec
+        // de vraies clientes, un clic sur « Tester » aurait retiré le
+        // paiement et le versement d'une vraie livraison. Le test reste
+        // possible : il faut l'allumer soi-même à chaque fois.
+        _internalTest = false;
         _loadingAccess = false;
       });
     } catch (_) {

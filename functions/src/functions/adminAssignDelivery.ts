@@ -187,6 +187,15 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
       );
     }
 
+    // 2026-12-08 : une réservation dont le dépôt a été encaissé est une
+    // vraie commande. La passer en test interne retirerait le paiement du
+    // solde et le versement du chauffeur : refusé côté serveur aussi.
+    if (isInternalTest && mission.deposit?.status === "captured") {
+      throw failedPrecondition(
+        "Cette réservation a un dépôt payé par une cliente : elle ne peut pas être assignée en test interne."
+      );
+    }
+
     if (isInternalTest) {
       const now = admin.firestore.Timestamp.now();
 

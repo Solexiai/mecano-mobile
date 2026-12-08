@@ -781,6 +781,47 @@ describe("adminAssignDelivery — mode test interne", () => {
     expect(mission.status).not.toBe(MissionStatuses.ASSIGNED);
     expect(mission.driver_id ?? null).toBeNull();
   });
+
+  it("refuse le test interne sur une réservation dont le dépôt est payé (vraie cliente)", async () => {
+    await seedAllFlagsOn();
+    await Promise.all([
+      seedPricing(PRICING_VERSION),
+      seedApprovedDriver(DRIVER_ID),
+      db
+        .collection("payment_profiles")
+        .doc(CUSTOMER_ID)
+        .set(buildFakePaymentProfile(CUSTOMER_ID)),
+    ]);
+    missionId = await createQuoteAndMission(
+      CUSTOMER_ID,
+      PRICING_VERSION,
+      "protection dépôt payé"
+    );
+    await db.collection("delivery_requests").doc(missionId).update({
+      deposit: { status: "captured", amount_minor: 2500 },
+    });
+
+    await expect(
+      adminAssignDelivery.run(
+        authedRequest<AdminAssignDeliveryRequest>(
+          SUPER_ADMIN_ID,
+          {
+            missionId,
+            driverId: DRIVER_ID,
+            assignmentMode: "internal_test",
+          },
+          "super_admin"
+        )
+      )
+    ).rejects.toMatchObject({ code: "failed-precondition" });
+
+    const mission = (
+      await db.collection("delivery_requests").doc(missionId).get()
+    ).data()!;
+    expect(mission.status).not.toBe(MissionStatuses.ASSIGNED);
+    expect(mission.driver_id ?? null).toBeNull();
+    expect(mission.assignment_mode ?? null).not.toBe("internal_test");
+  });
 });
 
 // ===========================================================================
