@@ -144,10 +144,11 @@ export function usesAgendaDispatch(input: {
 }
 
 /**
- * Jusqu'à quand une offre à l'avance reste ouverte : jusqu'au moment où le
- * client doit être avisé (`customer_notice_minutes` avant le ramassage), mais
- * jamais moins d'une heure, et jamais à moins d'une heure du ramassage.
- * Retourne null si le ramassage est trop proche pour une telle offre :
+ * L'heure du dernier recours : `customer_notice_minutes` avant le ramassage,
+ * mais jamais moins d'une heure après maintenant, et jamais à moins d'une
+ * heure du ramassage. Depuis le 2026-12-08, c'est le moment où Movi-K est
+ * alerté si personne n'a accepté (les offres, elles, restent ouvertes jusqu'à
+ * `agendaSearchCloseAt`). Retourne null si le ramassage est trop proche :
  * l'appelant laisse alors la demande à l'envoi direct.
  */
 export function agendaOfferUntil(
@@ -160,6 +161,65 @@ export function agendaOfferUntil(
   if (!Number.isFinite(pickupAtMs) || latest < earliest) return null;
   const wanted = pickupAtMs - settings.customer_notice_minutes * 60_000;
   return Math.min(latest, Math.max(earliest, wanted));
+}
+
+// --- Boucle automatique (2026-12-08, Daniel : « que le site se gère sans que
+// j'intervienne ») ---------------------------------------------------------
+// Tant qu'une réservation à l'avance n'a pas de chauffeur, la recherche
+// repasse toute seule (AGENDA_SEARCH_RETRY_MS) : elle offre la demande aux
+// chauffeurs devenus admissibles, relance ceux qui n'ont pas répondu, et
+// n'alerte Movi-K qu'en dernier recours. Les offres restent ouvertes jusqu'à
+// ce que la réservation ne soit plus « à l'avance » ; l'envoi direct (aux
+// chauffeurs en service) prend alors le relais tout seul.
+
+/** Sous ce temps restant avant la fermeture, la demande part tout de suite en direct. */
+export const AGENDA_MIN_OPEN_MS = 10 * 60_000;
+/** Un chauffeur qui n'a pas répondu est relancé au plus à cet intervalle… */
+export const AGENDA_REMINDER_INTERVAL_MS = 12 * 60 * 60_000;
+/** …et au plus ce nombre de fois par réservation. */
+export const AGENDA_MAX_REMINDERS = 4;
+/** Les relances partent seulement entre ces heures (heure du Québec). */
+export const AGENDA_REMINDER_HOURS = Object.freeze({ from: 8, to: 21 });
+
+/**
+ * Jusqu'à quand les offres à l'avance restent ouvertes : jusqu'au moment où
+ * le ramassage est à `advance_minutes`. Retourne null si ce moment est trop
+ * proche : l'appelant laisse la demande à l'envoi direct.
+ */
+export function agendaSearchCloseAt(
+  pickupAtMs: number,
+  nowMs: number,
+  settings: Pick<AgendaDispatchSettings, "advance_minutes">
+): number | null {
+  if (!Number.isFinite(pickupAtMs)) return null;
+  const closeAt = pickupAtMs - settings.advance_minutes * 60_000;
+  return closeAt - nowMs >= AGENDA_MIN_OPEN_MS ? closeAt : null;
+}
+
+/** Heure locale du Québec (0-23). */
+export function quebecHour(nowMs: number): number {
+  const hour = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Toronto", hour: "2-digit", hourCycle: "h23",
+  }).formatToParts(nowMs).find((p) => p.type === "hour")?.value;
+  return Number(hour ?? "0");
+}
+
+/** Faut-il relancer maintenant les chauffeurs qui n'ont pas répondu ? */
+export function agendaReminderDue(input: {
+  nowMs: number;
+  /** Dernier avis envoyé pour cette réservation (offre ou relance). */
+  lastNoticeMs: number | null;
+  pendingCount: number;
+}): boolean {
+  if (input.pendingCount <= 0 || input.lastNoticeMs === null) return false;
+  const hour = quebecHour(input.nowMs);
+  if (hour < AGENDA_REMINDER_HOURS.from || hour >= AGENDA_REMINDER_HOURS.to) return false;
+  return input.nowMs - input.lastNoticeMs >= AGENDA_REMINDER_INTERVAL_MS;
+}
+
+/** Dernier recours : personne n'a accepté à l'heure d'alerte, et Movi-K n'a pas encore été avisé. */
+export function agendaAlertDue(input: { nowMs: number; alertAtMs: number | null; alreadyAlerted: boolean }): boolean {
+  return !input.alreadyAlerted && input.alertAtMs !== null && input.nowMs >= input.alertAtMs;
 }
 
 export interface AgendaSlot { start: string; end: string }

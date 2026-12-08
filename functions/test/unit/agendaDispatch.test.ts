@@ -95,3 +95,93 @@ test('rule A: offered by default, unless blocked or already reserved at that tim
   // An unreadable interval is ignored rather than blocking the driver.
   expect(agendaHasConflict(slot, [{ start: 'x', end: 'y' }], [])).toBe(false);
 });
+
+// --- Boucle automatique (2026-12-08) -----------------------------------------
+import {
+  AGENDA_MIN_OPEN_MS,
+  AGENDA_REMINDER_INTERVAL_MS,
+  agendaAlertDue,
+  agendaReminderDue,
+  agendaSearchCloseAt,
+  quebecHour,
+} from '../../src/lib/agendaDispatch';
+import { agendaAdminAlertEmail, agendaOfferEmail, missionCity } from '../../src/lib/agendaEmails';
+
+test('advance offers stay open until the booking stops being "in advance"', () => {
+  const pickup = now + 72 * HOUR;
+  expect(agendaSearchCloseAt(pickup, now, open)).toBe(pickup - 2 * HOUR);
+  expect(agendaSearchCloseAt(pickup, now, { advance_minutes: 180 })).toBe(pickup - 3 * HOUR);
+  // Trop proche de la fermeture : envoi direct.
+  expect(agendaSearchCloseAt(now + 2 * HOUR + AGENDA_MIN_OPEN_MS, now, open)).toBe(now + AGENDA_MIN_OPEN_MS);
+  expect(agendaSearchCloseAt(now + 2 * HOUR + AGENDA_MIN_OPEN_MS - 1, now, open)).toBeNull();
+  expect(agendaSearchCloseAt(NaN, now, open)).toBeNull();
+});
+
+test('Quebec hour follows the Toronto time zone, winter and summer', () => {
+  expect(quebecHour(Date.parse('2026-12-08T14:30:00Z'))).toBe(9); // heure normale, UTC-5
+  expect(quebecHour(Date.parse('2026-07-08T14:30:00Z'))).toBe(10); // heure avancée, UTC-4
+  expect(quebecHour(Date.parse('2026-12-08T04:59:00Z'))).toBe(23);
+});
+
+test('reminders: every 12 hours at most, daytime only, only with a pending offer', () => {
+  const noon = Date.parse('2026-12-08T17:00:00Z'); // midi au Québec
+  const night = Date.parse('2026-12-09T03:00:00Z'); // 22 h au Québec
+  const early = Date.parse('2026-12-08T12:59:00Z'); // 7 h 59
+  const eight = Date.parse('2026-12-08T13:00:00Z'); // 8 h
+  const old = (at: number) => at - AGENDA_REMINDER_INTERVAL_MS;
+  expect(agendaReminderDue({ nowMs: noon, lastNoticeMs: old(noon), pendingCount: 2 })).toBe(true);
+  expect(agendaReminderDue({ nowMs: noon, lastNoticeMs: old(noon) + 1, pendingCount: 2 })).toBe(false);
+  expect(agendaReminderDue({ nowMs: noon, lastNoticeMs: old(noon), pendingCount: 0 })).toBe(false);
+  expect(agendaReminderDue({ nowMs: noon, lastNoticeMs: null, pendingCount: 2 })).toBe(false);
+  expect(agendaReminderDue({ nowMs: night, lastNoticeMs: old(night), pendingCount: 2 })).toBe(false);
+  expect(agendaReminderDue({ nowMs: early, lastNoticeMs: old(early), pendingCount: 2 })).toBe(false);
+  expect(agendaReminderDue({ nowMs: eight, lastNoticeMs: old(eight), pendingCount: 2 })).toBe(true);
+});
+
+test('last-resort alert: once, at the planned time', () => {
+  expect(agendaAlertDue({ nowMs: now, alertAtMs: now, alreadyAlerted: false })).toBe(true);
+  expect(agendaAlertDue({ nowMs: now, alertAtMs: now + 1, alreadyAlerted: false })).toBe(false);
+  expect(agendaAlertDue({ nowMs: now, alertAtMs: now - HOUR, alreadyAlerted: true })).toBe(false);
+  expect(agendaAlertDue({ nowMs: now, alertAtMs: null, alreadyAlerted: false })).toBe(false);
+});
+
+const booking = {
+  pickup_address: { line1: '1850 Chemin de Saint-Jean', city: 'La Prairie' },
+  dropoff_address: { line1: '1755 Rue Socrate', city: 'Brossard' },
+};
+const friday9 = Date.parse('2026-12-11T14:00:00Z'); // vendredi 11 décembre, 9 h au Québec
+
+test('driver email: cities only, the date, the share, a link to the dashboard', () => {
+  const email = agendaOfferEmail({ mission: booking, pickupAtMs: friday9, driverOfferMinor: 8500, reminder: false, locale: 'fr' });
+  expect(email.category).toBe('agenda_offer');
+  expect(email.subject).toBe('Réservation disponible : La Prairie → Brossard, vendredi 11 décembre à 9 h 00');
+  expect(email.text).toContain('La Prairie → Brossard');
+  expect(email.text).toContain('Votre part');
+  expect(email.html).toContain('https://movi-k.com/fr/');
+  // Avant l'acceptation, jamais l'adresse exacte.
+  for (const body of [email.html, email.text, email.subject]) {
+    expect(body).not.toContain('Saint-Jean');
+    expect(body).not.toContain('Socrate');
+  }
+});
+
+test('driver email: reminder wording, other languages, unknown share or cities', () => {
+  const reminder = agendaOfferEmail({ mission: booking, pickupAtMs: friday9, driverOfferMinor: null, reminder: true, locale: 'en' });
+  expect(reminder.category).toBe('agenda_offer_reminder');
+  expect(reminder.text).toContain('still available');
+  expect(reminder.text).not.toContain('Your share');
+  const bare = agendaOfferEmail({ mission: {}, pickupAtMs: friday9, driverOfferMinor: 0, reminder: false, locale: 'es' });
+  expect(bare.subject.startsWith('Reserva disponible: ')).toBe(true);
+  expect(bare.text).not.toContain('→');
+  expect(missionCity({ city: '  Granby ' })).toBe('Granby');
+  expect(missionCity(null)).toBe('');
+});
+
+test('last-resort email to Movi-K names the booking and says the search continues', () => {
+  const email = agendaAdminAlertEmail({ missionId: 'm_1', mission: booking, pickupAtMs: friday9, offeredCount: 3 });
+  expect(email.category).toBe('agenda_admin_alert');
+  expect(email.subject).toContain('La Prairie → Brossard');
+  expect(email.text).toContain('m_1');
+  expect(email.text).toContain('La recherche continue toute seule');
+  expect(email.html).toContain('https://movi-k.com/fr/admin/missions?filter=active');
+});

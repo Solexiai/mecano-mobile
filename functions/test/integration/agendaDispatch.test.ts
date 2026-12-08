@@ -20,12 +20,17 @@
 // Émulateur Firestore uniquement ; triggers invoqués via `.run(event)`.
 // ---------------------------------------------------------------------------
 
-import type { CallableRequest, Request } from "firebase-functions/v2/https";
-import type { DecodedIdToken } from "firebase-admin/auth";
 import type { Change, FirestoreEvent, QueryDocumentSnapshot } from "firebase-functions/v2/firestore";
 import { admin, db } from "../../src/lib/admin";
 import { MissionStatuses } from "../../src/lib/types";
-import { AGENDA_DISPATCH_DOC, AGENDA_SEARCH_RETRY_MS, DEFAULT_AGENDA_DISPATCH } from "../../src/lib/agendaDispatch";
+import {
+  AGENDA_DISPATCH_DOC,
+  AGENDA_REMINDER_HOURS,
+  AGENDA_REMINDER_INTERVAL_MS,
+  AGENDA_SEARCH_RETRY_MS,
+  DEFAULT_AGENDA_DISPATCH,
+  quebecHour,
+} from "../../src/lib/agendaDispatch";
 import { AGENDA_DISPATCH_MODE } from "../../src/lib/agendaAdvanceDispatch";
 import {
   NO_DRIVER_AVAILABLE,
@@ -34,7 +39,7 @@ import {
   onMissionCreatedDispatch,
   onMissionReopenedDispatch,
 } from "../../src/functions/dispatchMissionToDrivers";
-import { retryDriverSearch, sweepDriverOffers } from "../../src/functions/driverScheduleLifecycle";
+import { sweepDriverOffers } from "../../src/functions/driverScheduleLifecycle";
 import { seedDefaultRuntimeFlagsEnabled } from "../testUtils/runtimeFlagsFixture";
 
 const PREFIX = "agd01_";
@@ -63,15 +68,6 @@ function updatedEvent<P extends Record<string, string>>(
     params,
   } as unknown as FirestoreEvent<Change<QueryDocumentSnapshot> | undefined, P>;
 }
-function call<T>(uid: string, data: T, roles: string[] = ["customer"]): CallableRequest<T> {
-  return {
-    data,
-    auth: { uid, token: { roles, role: roles[0] } as unknown as DecodedIdToken, rawToken: "emulator" },
-    rawRequest: {} as Request,
-    acceptsStreaming: false,
-  };
-}
-
 function driver(id: string, overrides: Record<string, unknown> = {}) {
   return {
     uid: id, full_name: id, city: "Granby", status: "approved", service_radius_km: 40,
@@ -123,6 +119,16 @@ async function sweepAndReopen(id: string) {
     await onMissionReopenedDispatch.run(updatedEvent(before, after, { missionId: id }));
   }
   return missionDoc(id);
+}
+/** Rend le prochain passage de la boucle dû, puis lance le balayage (comme chaque minute en prod). */
+async function passNow(id: string) {
+  await db.doc("delivery_requests/" + id).update({ dispatch_next_attempt_at: admin.firestore.Timestamp.fromMillis(Date.now() - 1000) });
+  const before = await missionDoc(id);
+  await sweepDriverOffers();
+  const after = await missionDoc(id);
+  if (before.status === MissionStatuses.OFFERED && after.status === MissionStatuses.SEARCHING_DRIVER) {
+    await onMissionReopenedDispatch.run(updatedEvent(before, after, { missionId: id }));
+  }
 }
 async function openSwitch(mode: "off" | "pilot" | "all") {
   await db.doc(AGENDA_DISPATCH_DOC).set({ ...DEFAULT_AGENDA_DISPATCH, mode });
@@ -202,15 +208,24 @@ describe("interrupteur ouvert à tous", () => {
     const m = await create(id, data);
     expect(m.status).toBe(MissionStatuses.OFFERED);
     expect(m.dispatch_mode).toBe(AGENDA_DISPATCH_MODE);
-    expect(m.dispatch_round).toBe(1);
+    // La boucle ne compte pas de ronde : celles de l'envoi direct restent entières.
+    expect(m.dispatch_round).toBe(0);
     expect(m.dispatch_state).toBe("offered");
     expect(await offeredDrivers(id)).toEqual([OFFLINE, ONLINE].sort());
     expect([...m.offered_driver_ids].sort()).toEqual([OFFLINE, ONLINE].sort());
-    // Ouverte jusqu'à 24 heures avant le ramassage, pas 10 minutes.
+    // Ouverte tant que la réservation est « à l'avance » (2 h avant le ramassage), pas 10 minutes.
     const pickup = Date.parse(data.requested_at);
-    expect(m.offered_until.toMillis()).toBe(pickup - 24 * HOUR);
+    expect(m.offered_until.toMillis()).toBe(pickup - 2 * HOUR);
+    expect(m.agenda_search_until.toMillis()).toBe(pickup - 2 * HOUR);
+    // Dernier recours prévu 24 heures avant le ramassage ; prochain passage dans 30 minutes.
+    expect(m.agenda_alert_at.toMillis()).toBe(pickup - 24 * HOUR);
+    expect(m.agenda_admin_alert_at).toBeUndefined();
+    expect(m.agenda_last_notice_at).toBeDefined();
+    const nextIn = m.dispatch_next_attempt_at.toMillis() - Date.now();
+    expect(nextIn).toBeGreaterThan(AGENDA_SEARCH_RETRY_MS - 60_000);
+    expect(nextIn).toBeLessThanOrEqual(AGENDA_SEARCH_RETRY_MS);
     for (const o of await offersOf(id)) {
-      expect(o.expires_at.toMillis()).toBe(pickup - 24 * HOUR);
+      expect(o.expires_at.toMillis()).toBe(pickup - 2 * HOUR);
       expect(o.agenda_offer).toBe(true);
     }
     // Chaque chauffeur sollicité a sa notification dans l'application.
@@ -247,7 +262,7 @@ describe("interrupteur ouvert à tous", () => {
     expect(await offeredDrivers(id)).toEqual([BLOCKED, OFFLINE, ONLINE, RESERVED].sort());
   });
 
-  it("personne d'admissible : la recherche continue sans compter de ronde, puis aucun chauffeur", async () => {
+  it("personne d'admissible : la recherche continue toute seule, sans compter de ronde", async () => {
     await Promise.all([ONLINE, OFFLINE].map((uid) => db.doc("driver_profiles/" + uid).update({ status: "suspended" })));
     const id = PREFIX + "nobody";
     let m = await create(id, mission(72));
@@ -268,38 +283,109 @@ describe("interrupteur ouvert à tous", () => {
     expect(m.status).toBe(MissionStatuses.OFFERED);
     expect(await offeredDrivers(id)).toEqual([OFFLINE]);
 
-    // Toujours personne au moment d'aviser le client : aucun chauffeur.
-    const late = PREFIX + "nobody_late";
-    await db.doc("driver_profiles/" + OFFLINE).update({ status: "suspended" });
-    await create(late, mission(72));
-    await db.doc("delivery_requests/" + late).update({ agenda_search_until: admin.firestore.Timestamp.fromMillis(Date.now() - 1000) });
-    await onMissionCreatedDispatch.run(createdEvent(late, await missionDoc(late)));
-    expect((await missionDoc(late)).dispatch_state).toBe(NO_DRIVER_AVAILABLE);
-    expect(await offersOf(late)).toHaveLength(0);
+    expect(m.dispatch_state).toBe("offered");
   });
 
-  it("une ronde sans acceptation : aucun chauffeur ; « Relancer » ouvre une nouvelle ronde sans le chauffeur qui a refusé", async () => {
-    const id = PREFIX + "round";
+  it("la boucle : un refus est définitif, un chauffeur devenu libre reçoit l'offre, personne ne la reçoit deux fois", async () => {
+    const id = PREFIX + "loop";
     await create(id, mission(72));
-    const offers = await offersOf(id);
-    const refused = offers.find((o) => o.driver_id === ONLINE)!;
+    const refused = (await offersOf(id)).find((o) => o.driver_id === ONLINE)!;
     await db.doc("delivery_offers/" + refused.id).update({ status: "declined" });
 
-    await expireAllOffers(id);
-    let m = await sweepAndReopen(id);
-    expect(m.status).toBe(MissionStatuses.SEARCHING_DRIVER);
-    expect(m.dispatch_state).toBe(NO_DRIVER_AVAILABLE);
-    expect((await offersOf(id)).filter((o) => o.status === "pending")).toHaveLength(0);
+    // Passage suivant : OFFLINE garde son offre ouverte, ONLINE n'est pas relancé.
+    await passNow(id);
+    let m = await missionDoc(id);
+    expect(m.status).toBe(MissionStatuses.OFFERED);
+    expect(m.offered_driver_ids).toEqual([OFFLINE]);
+    expect(await offeredDrivers(id)).toEqual([OFFLINE]);
+    expect(await offersOf(id)).toHaveLength(2);
 
-    // Sans relance, le balayage ne rouvre rien.
-    await sweepDriverOffers();
-    expect((await missionDoc(id)).dispatch_state).toBe(NO_DRIVER_AVAILABLE);
-
-    await retryDriverSearch.run(call(CUSTOMER, { missionId: id }));
+    // BLOCKED retire son blocage : il reçoit l'offre au passage suivant.
+    await db.doc("driver_agendas/" + BLOCKED).delete();
+    await passNow(id);
     m = await missionDoc(id);
+    expect([...m.offered_driver_ids].sort()).toEqual([BLOCKED, OFFLINE].sort());
+    expect(await offeredDrivers(id)).toEqual([BLOCKED, OFFLINE].sort());
+    expect(m.dispatch_round).toBe(0);
+
+    // Tout le monde refuse : la demande reste en recherche, jamais « aucun chauffeur ».
+    for (const o of await offersOf(id)) await db.doc("delivery_offers/" + o.id).update({ status: "declined" });
+    await passNow(id);
+    m = await missionDoc(id);
+    expect(m.status).toBe(MissionStatuses.SEARCHING_DRIVER);
+    expect(m.dispatch_state).toBe("searching");
+    expect(await offeredDrivers(id)).toEqual([]);
+  });
+
+  it("une réservation restée « aucun chauffeur » est reprise sans que personne clique sur Relancer", async () => {
+    const id = PREFIX + "revive";
+    // Comme une réservation faite avant l'ouverture de l'interrupteur : trois rondes en direct, personne.
+    await db.doc("delivery_requests/" + id).set(mission(72, {
+      dispatch_round: 3, dispatch_state: NO_DRIVER_AVAILABLE,
+      dispatch_next_attempt_at: admin.firestore.Timestamp.fromMillis(Date.now() - HOUR),
+    }));
+    await sweepDriverOffers();
+    const m = await missionDoc(id);
+    expect(m.status).toBe(MissionStatuses.OFFERED);
+    expect(m.dispatch_mode).toBe(AGENDA_DISPATCH_MODE);
+    expect(m.dispatch_state).toBe("offered");
+    expect(m.dispatch_round).toBe(0);
+    expect(await offeredDrivers(id)).toEqual([OFFLINE, ONLINE].sort());
+  });
+
+  it("relance des chauffeurs qui n'ont pas répondu : au plus aux 12 heures, de jour seulement", async () => {
+    const id = PREFIX + "remind";
+    await create(id, mission(72));
+    // Trop tôt : aucun compteur ne bouge.
+    await passNow(id);
+    expect((await offersOf(id)).every((o) => o.reminder_count === undefined)).toBe(true);
+
+    const before = (await missionDoc(id)).agenda_last_notice_at.toMillis();
+    await db.doc("delivery_requests/" + id).update({
+      agenda_last_notice_at: admin.firestore.Timestamp.fromMillis(Date.now() - AGENDA_REMINDER_INTERVAL_MS - 60_000),
+    });
+    await passNow(id);
+    const hour = quebecHour(Date.now());
+    const daytime = hour >= AGENDA_REMINDER_HOURS.from && hour < AGENDA_REMINDER_HOURS.to;
+    const offers = await offersOf(id);
+    expect(offers).toHaveLength(2);
+    for (const o of offers) expect(o.reminder_count ?? 0).toBe(daytime ? 1 : 0);
+    if (daytime) {
+      expect((await missionDoc(id)).agenda_last_notice_at.toMillis()).toBeGreaterThanOrEqual(before);
+      // Pas de deuxième relance dans la foulée.
+      await passNow(id);
+      for (const o of await offersOf(id)) expect(o.reminder_count).toBe(1);
+    }
+  });
+
+  it("dernier recours : à l'heure prévue, sans acceptation, l'alerte à Movi-K est inscrite une seule fois", async () => {
+    const id = PREFIX + "alert";
+    await create(id, mission(72));
+    await passNow(id);
+    expect((await missionDoc(id)).agenda_admin_alert_at).toBeUndefined();
+
+    await db.doc("delivery_requests/" + id).update({ agenda_alert_at: admin.firestore.Timestamp.fromMillis(Date.now() - 1000) });
+    await passNow(id);
+    const first = (await missionDoc(id)).agenda_admin_alert_at;
+    expect(first).toBeDefined();
+    // Les offres restent ouvertes : la recherche continue après l'alerte.
+    expect(await offeredDrivers(id)).toEqual([OFFLINE, ONLINE].sort());
+    await passNow(id);
+    expect((await missionDoc(id)).agenda_admin_alert_at.toMillis()).toBe(first.toMillis());
+  });
+
+  it("à l'approche du ramassage, l'envoi direct prend le relais tout seul", async () => {
+    const id = PREFIX + "handover";
+    await create(id, mission(72));
+    // Le ramassage est maintenant dans une heure : les offres à l'avance sont échues.
+    await db.doc("delivery_requests/" + id).update({ requested_at: new Date(Date.now() + HOUR).toISOString() });
+    await expireAllOffers(id);
+    const m = await sweepAndReopen(id);
     expect(m.status).toBe(MissionStatuses.OFFERED);
     expect(m.dispatch_round).toBe(1);
-    expect(await offeredDrivers(id)).toEqual([OFFLINE]);
+    // Seul le chauffeur en service la reçoit, pour 10 minutes.
+    expect(await offeredDrivers(id)).toEqual([ONLINE]);
+    expect(m.offered_until.toMillis() - Date.now()).toBeLessThanOrEqual(OFFER_EXPIRY_MS);
   });
 
   it("un chauffeur qui passe en service ne se greffe pas à une ronde à l'avance", async () => {
