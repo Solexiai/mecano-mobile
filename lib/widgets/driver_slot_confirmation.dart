@@ -15,8 +15,15 @@ Future<Map<String, dynamic>?> confirmDriverSlot(
   DateTime pickup = requested == null
       ? DateTime.now()
       : DateTime.parse(requested).toLocal();
+  // Réservation envoyée par l'agenda (2026-12-08) : la durée est proposée
+  // d'avance (trajet + 60 minutes de chargement et de déchargement), le
+  // chauffeur n'a qu'à la corriger au besoin. Ailleurs, le champ reste vide.
+  final routeMinutes = preparation['route_minutes'];
+  final suggested = preparation['agenda'] == true && routeMinutes is num
+      ? '${routeMinutes.ceil() + 60}'
+      : '';
   final before = TextEditingController(text: '0'),
-      total = TextEditingController();
+      total = TextEditingController(text: suggested);
   final form = GlobalKey<FormState>();
   bool confirmed = false;
   final result = await showDriverDialog<Map<String, dynamic>>(

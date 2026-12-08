@@ -5,6 +5,7 @@ import { requireAnyRole, requireSignedIn } from '../lib/auth';
 import { failedPrecondition, invalidArgument, permissionDenied } from '../lib/errors';
 import { intervalIsAvailable, normalizeDriverAgenda } from '../lib/driverAgenda';
 import { PlatformRoles } from '../lib/types';
+import { AGENDA_POLICY_VERSION } from '../lib/agendaDispatch';
 
 export const getDriverAgenda = onCall(async request => {
   const ctx = requireSignedIn(request);
@@ -45,7 +46,12 @@ export const saveDriverAgenda = onCall(async request => {
       const start=new Date(Date.parse(m!.scheduling?.start??reservation.mission_start??reservation.start)-before*60000).toISOString();
       const end=new Date(Date.parse(m!.scheduling?.end??reservation.mission_end??reservation.end)+after*60000).toISOString();
       const slot={ref:doc.ref,start,end};
-      if(!intervalIsAvailable(agenda,slot)||occupied.some(other=>overlap(other,slot)))throw failedPrecondition('Cette modification créerait un conflit avec une mission déjà réservée.');
+      // Réservation prise par l'agenda (règle A, 2026-11-28) : les
+      // disponibilités inscrites n'étaient pas exigées à l'acceptation, elles
+      // ne le sont pas non plus ici. Seul un blocage sur la réservation est refusé.
+      const agendaRule=(m!.scheduling?.policy_version??reservation.policy_version)===AGENDA_POLICY_VERSION;
+      const fits=agendaRule?!agenda.blocked.some(blocked=>overlap(blocked,slot)):intervalIsAvailable(agenda,slot);
+      if(!fits||occupied.some(other=>overlap(other,slot)))throw failedPrecondition('Cette modification créerait un conflit avec une mission déjà réservée.');
       occupied.push(slot);
     }
     if(pausesChanged&&occupied.length){

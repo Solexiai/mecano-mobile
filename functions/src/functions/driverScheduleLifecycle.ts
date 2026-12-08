@@ -5,8 +5,9 @@ import { db, admin } from '../lib/admin';
 import { requireSignedIn, requireAnyRole, isAdminOrAbove } from '../lib/auth';
 import { OPEN_FOR_ACCEPTANCE_STATUSES, PlatformRoles } from '../lib/types';
 import { invalidArgument, permissionDenied, failedPrecondition, notFound } from '../lib/errors';
-import { readSchedulingPolicy, confirmedSlot, prepareReservation, terminalScheduleStatuses, missionRequestedAt } from '../lib/driverScheduling';
+import { readSchedulingPolicy, schedulingPolicyForMission, confirmedSlot, prepareReservation, terminalScheduleStatuses, missionRequestedAt } from '../lib/driverScheduling';
 import { dispatchScheduledMission } from '../lib/scheduledDispatch';
+import { AGENDA_DISPATCH_MODE, dispatchAgendaMission, loadAgendaDispatch } from '../lib/agendaAdvanceDispatch';
 import { writeAuditLogInTransaction } from '../lib/audit';
 import { dispatchMission, MAX_DISPATCH_ROUNDS, NO_DRIVER_AVAILABLE } from './dispatchMissionToDrivers';
 import type { DeliveryMissionDoc } from '../lib/types';
@@ -55,7 +56,7 @@ export const adjustDriverMissionSlot = onCall(async (request) => {
     const missionId = id(request.data?.missionId);
     await db.runTransaction(async (tx) => {
         const ref = db.doc('delivery_requests/' + missionId), m = (await tx.get(ref)).data();
-        const policy = await readSchedulingPolicy(tx);
+        const policy = await schedulingPolicyForMission(m, tx);
         if (!m)
             throw notFound('Mission introuvable.');
         if (m.driver_id !== ctx.uid)
@@ -67,7 +68,7 @@ export const adjustDriverMissionSlot = onCall(async (request) => {
         const slot = confirmedSlot(request.data.reservation, { ...m, requested_at: m.scheduling.pickup_at }, policy);
         if (slot.pickup_at !== m.scheduling.pickup_at)
             throw failedPrecondition('Un changement du rendez-vous client exige une demande révisée.');
-        const reservation = await prepareReservation(tx, ctx.uid, missionId, slot);
+        const reservation = await prepareReservation(tx, ctx.uid, missionId, slot, Date.now(), { agendaRule: policy.agenda === true });
         reservation.write();
         tx.update(ref, { scheduling: slot, duration_confirmation: { driver_id: ctx.uid, confirmed_at: admin.firestore.FieldValue.serverTimestamp(), policy_version: slot.policy_version } });
         writeAuditLogInTransaction(tx, { actorUserId: ctx.uid, actorRole: 'driver', action: 'driver_slot_adjusted', sourceFunction: 'adjustDriverMissionSlot', targetId: missionId, metadata: { policyVersion: policy.version } });
@@ -124,15 +125,19 @@ export async function sweepDriverOffers(): Promise<void> {
     // Lève si la politique existe mais est incomplète (configuration à corriger) ;
     // `null` (absente ou désactivée) est un état normal.
     const policy = await readSchedulingPolicy();
+    // Réglages de l'agenda lus une fois par balayage (fermé en cas de doute).
+    const agenda = await loadAgendaDispatch();
     const cursorRef = db.doc('calendar_worker_state/offer_sweep');
     const cursor = (await cursorRef.get()).data()?.cursor;
     const query = db.collection('delivery_requests').where('status', 'in', ['offered', 'searching_driver']).orderBy(admin.firestore.FieldPath.documentId()).limit(50);
     const pending = await (typeof cursor === 'string' ? query.startAfter(cursor) : query).get();
     for (const doc of pending.docs) {
         let retry = false;
+        let agendaPass = false;
         let reopened = false;
         let mission: DeliveryMissionDoc | undefined;
         await db.runTransaction(async (tx) => {
+            agendaPass = false;
             const m = (await tx.get(doc.ref)).data();
             if (!m || m.driver_id || m.assignment_mode === 'internal_test' || (m.pricing_snapshot?.pre_assignment && !m.booking_snapshot) ||
                 !['offered', 'searching_driver'].includes(m.status))
@@ -143,17 +148,38 @@ export async function sweepDriverOffers(): Promise<void> {
             for (const o of offers.docs)
                 if (o.data().status === 'pending' && o.data().expires_at?.toMillis() <= now)
                     tx.update(o.ref, { status: 'expired' });
-            if (open.length)
+            const due = (m.dispatch_next_attempt_at?.toMillis() ?? 0) <= now;
+            if (open.length) {
+                // Boucle automatique de l'agenda (2026-12-08) : des offres à
+                // l'avance sont ouvertes pour plusieurs jours ; la recherche
+                // repasse quand même (nouveaux chauffeurs, relances, alerte).
+                if (agenda.mode !== 'off' && m.dispatch_mode === AGENDA_DISPATCH_MODE && due) {
+                    agendaPass = true;
+                    mission = m as unknown as DeliveryMissionDoc;
+                }
                 return;
+            }
             const exhausted = (m.dispatch_round ?? 0) >= MAX_DISPATCH_ROUNDS || m.dispatch_state === NO_DRIVER_AVAILABLE;
-            retry = !exhausted && (m.dispatch_next_attempt_at?.toMillis() ?? 0) <= now;
+            // Une réservation à l'avance restée sans chauffeur est reprise par
+            // l'agenda dès que l'interrupteur est ouvert, sans « Relancer ».
+            agendaPass = agenda.mode !== 'off' && exhausted && due;
+            retry = !exhausted && due;
             reopened = m.status === 'offered';
             const state = exhausted ? NO_DRIVER_AVAILABLE : 'searching';
             if (m.status !== 'searching_driver' || m.dispatch_state !== state)
                 tx.update(doc.ref, { status: 'searching_driver', dispatch_state: state });
             mission = { ...m, status: 'searching_driver', dispatch_state: state } as unknown as DeliveryMissionDoc;
         });
-        if (retry && mission) {
+        if (agendaPass && mission) {
+            // Sans effet (false) si la demande n'est pas « à l'avance ».
+            try {
+                await dispatchAgendaMission(doc.id, mission, agenda);
+            }
+            catch (error) {
+                console.error('[offer-sweep] agenda pass failed', doc.id, error instanceof Error ? error.message : String(error));
+            }
+        }
+        else if (retry && mission) {
             // Dispatch planifié si une politique existe ; sinon dispatch immédiat.
             // Une mission qui vient de repasser `offered` -> `searching_driver`
             // est déjà relancée par le trigger onMissionReopenedDispatch.

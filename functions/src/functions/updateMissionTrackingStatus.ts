@@ -26,6 +26,7 @@ import { failedPrecondition, invalidArgument, notFound, permissionDenied } from 
 import { writeAuditLog } from "../lib/audit";
 import { requireMissionProgressPermission } from "../lib/driverSuspensionPolicy";
 import { MissionStatus, MissionStatuses } from "../lib/types";
+import { AGENDA_POLICY_VERSION, AGENDA_START_LEAD_MS } from "../lib/agendaDispatch";
 
 export interface UpdateMissionTrackingStatusRequest {
   missionId: string;
@@ -97,7 +98,10 @@ export const updateMissionTrackingStatus = onCall<UpdateMissionTrackingStatusReq
         if(mission.assignment_mode!=='internal_test'&&!['authorized','captured'].includes(mission.payment_status))throw failedPrecondition('La validation de paiement doit être terminée avant le départ.');
         await requireCompatibleVehicle(ctx.uid,mission.booking_snapshot,tx,mission.assigned_vehicle_id);
         const nowMs=Date.now();
-        if(Date.parse(mission.scheduling.start)>nowMs||Date.parse(mission.scheduling.end)<=nowMs)throw failedPrecondition('Le début doit se situer dans le créneau réservé.');
+        // Réservation par l'agenda (2026-11-28) : le chauffeur peut partir vers
+        // le ramassage jusqu'à 2 heures avant le début de son créneau.
+        const lead=mission.scheduling.policy_version===AGENDA_POLICY_VERSION?AGENDA_START_LEAD_MS:0;
+        if(Date.parse(mission.scheduling.start)-lead>nowMs||Date.parse(mission.scheduling.end)<=nowMs)throw failedPrecondition('Le début doit se situer dans le créneau réservé.');
         const locationRef=db.doc('driver_locations/'+ctx.uid);
         const [location,agenda]=await Promise.all([tx.get(locationRef),tx.get(db.doc('driver_agendas/'+ctx.uid))]);
         const active=location.data()?.active_delivery_id;

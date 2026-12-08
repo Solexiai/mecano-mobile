@@ -31,6 +31,8 @@ export { completePickup } from "./functions/completePickup";
 export { getPaymentReceipt } from "./functions/getPaymentReceipt";
 export { adminItemTypes } from "./functions/adminItemTypes";
 export { adminServiceSettings } from "./functions/adminServiceSettings";
+// Réservations à l'avance par l'agenda (2026-11-28) : interrupteur fermé par défaut.
+export { adminAgendaDispatch } from "./functions/adminAgendaDispatch";
 export { adminSpecialConditions } from "./functions/adminSpecialConditions";
 export { adminStripeEnvironment } from "./functions/adminStripeEnvironment";
 export { adminMissionActions } from "./functions/adminMissionActions";
@@ -68,6 +70,9 @@ export { tipDriver } from "./functions/tipDriver";
 // 2026-11-10 — courriel « Réservation confirmée » et rappels 4 h avant le
 // ramassage (client + chauffeur). Secret requis : RESEND_API_KEY.
 export { onMissionCreatedSendConfirmation, sendPickupReminders } from "./functions/bookingNotifications";
+// Boucle automatique des réservations à l'avance (2026-12-08) : courriel au
+// chauffeur pour chaque offre et relance, alerte à Movi-K en dernier recours.
+export { onAgendaOfferWritten, onAgendaMissionAlert } from "./functions/agendaNotices";
 // 2026-11-17 — relances des prospects : client avec un prix sans réservation
 // (J+1, J+3), chauffeur à l'inscription inachevée ; désabonnement et réglages.
 export { sendLeadFollowUps, emailUnsubscribe, adminEmailSettings, markDriverLead } from "./functions/leadFollowUps";

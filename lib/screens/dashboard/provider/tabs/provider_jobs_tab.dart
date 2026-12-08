@@ -1334,6 +1334,14 @@ class _OfferCountdownState extends State<OfferCountdown> {
             'This offer has expired.',
             'Esta oferta caducó.',
           )
+        // Réservation à l'avance (agenda, 2026-12-08) : l'offre reste ouverte
+        // des heures ou des jours ; on ne compte pas ses minutes.
+        : left.inHours >= 48
+        ? '${_tr('Offre valable encore', 'Offer valid for', 'Oferta válida por')} '
+              '${left.inDays} ${_tr('jours', 'days', 'días')}'
+        : left.inHours >= 2
+        ? '${_tr('Offre valable encore', 'Offer valid for', 'Oferta válida por')} '
+              '${left.inHours} h'
         : '${_tr('Offre valable encore', 'Offer valid for', 'Oferta válida por')} '
               '${minutes > 0 ? '$minutes min ' : ''}${seconds.toString().padLeft(minutes > 0 ? 2 : 1, '0')} s';
     final urgent = expired || left.inSeconds < 60;

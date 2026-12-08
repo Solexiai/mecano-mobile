@@ -6,7 +6,7 @@ import { PlatformRoles } from '../lib/types';
 import { failedPrecondition, permissionDenied, invalidArgument } from '../lib/errors';
 import { calendarSecrets, provider, authUrl, hash, seal, unseal, exchange, Tokens, calendars, revoke, scopes } from '../lib/calendarProviders';
 import { calendarConfig, connectionRef, withConnection, ensureWriteCalendar, refreshBusy } from '../lib/calendarConnections';
-import { readSchedulingPolicy, missionRequestedAt } from '../lib/driverScheduling';
+import { schedulingPolicyForMission, missionRequestedAt } from '../lib/driverScheduling';
 import { resolveLockedQuote } from '../lib/quoteIntegrity';
 import { readDriverOfferCompensation } from '../lib/driverOfferCompensation';
 import { toMinorUnits } from '../lib/money';
@@ -156,11 +156,12 @@ export const prepareDriverMissionAcceptance = onCall(async (request) => {
     const uid = driver(request), missionId = request.data?.missionId;
     if (typeof missionId !== 'string' || !missionId || missionId.includes('/'))
         throw invalidArgument('Mission invalide.');
-    const policy = await readSchedulingPolicy();
     const offers = await db.collection('delivery_offers').where('mission_id', '==', missionId).where('driver_id', '==', uid).get();
     if (!offers.docs.some(d => d.data().status === 'pending' && d.data().expires_at?.toMillis() > Date.now()))
         throw permissionDenied('Offre indisponible.');
     const m = (await db.doc('delivery_requests/' + missionId).get()).data();
+    // Politique globale, ou règles de l'agenda si la mission a été envoyée par l'agenda.
+    const policy = await schedulingPolicyForMission(m);
     if (!m || m.driver_id || !['searching_driver', 'offered'].includes(m.status))
         throw failedPrecondition('Mission indisponible.');
     const driverOfferMinor = await db.runTransaction(async (tx) => {
@@ -182,6 +183,6 @@ export const prepareDriverMissionAcceptance = onCall(async (request) => {
     if (!policy)
         return { enabled: false, driver_offer_minor: driverOfferMinor };
     const connected = (await db.doc('driver_calendar_busy/' + uid).get()).data()?.required === true;
-    return { enabled: true, calendars_connected: connected, driver_offer_minor: driverOfferMinor, policy_version: policy.version, requested_at: missionRequestedAt(m),
+    return { enabled: true, agenda: policy.agenda === true, calendars_connected: connected, driver_offer_minor: driverOfferMinor, policy_version: policy.version, requested_at: missionRequestedAt(m),
         route_minutes: m.estimated_duration_minutes, max_advance_minutes: policy.max_advance_minutes };
 });
