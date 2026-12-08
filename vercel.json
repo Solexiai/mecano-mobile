@@ -538,6 +538,150 @@
       "destination": "/seo/es/ciudades/quebec.html"
     },
     {
+      "source": "/fr/villes/la-prairie",
+      "destination": "/seo/fr/villes/la-prairie.html"
+    },
+    {
+      "source": "/en/cities/la-prairie",
+      "destination": "/seo/en/cities/la-prairie.html"
+    },
+    {
+      "source": "/es/ciudades/la-prairie",
+      "destination": "/seo/es/ciudades/la-prairie.html"
+    },
+    {
+      "source": "/fr/villes/boucherville",
+      "destination": "/seo/fr/villes/boucherville.html"
+    },
+    {
+      "source": "/en/cities/boucherville",
+      "destination": "/seo/en/cities/boucherville.html"
+    },
+    {
+      "source": "/es/ciudades/boucherville",
+      "destination": "/seo/es/ciudades/boucherville.html"
+    },
+    {
+      "source": "/fr/villes/chambly",
+      "destination": "/seo/fr/villes/chambly.html"
+    },
+    {
+      "source": "/en/cities/chambly",
+      "destination": "/seo/en/cities/chambly.html"
+    },
+    {
+      "source": "/es/ciudades/chambly",
+      "destination": "/seo/es/ciudades/chambly.html"
+    },
+    {
+      "source": "/fr/villes/chateauguay",
+      "destination": "/seo/fr/villes/chateauguay.html"
+    },
+    {
+      "source": "/en/cities/chateauguay",
+      "destination": "/seo/en/cities/chateauguay.html"
+    },
+    {
+      "source": "/es/ciudades/chateauguay",
+      "destination": "/seo/es/ciudades/chateauguay.html"
+    },
+    {
+      "source": "/fr/villes/candiac",
+      "destination": "/seo/fr/villes/candiac.html"
+    },
+    {
+      "source": "/en/cities/candiac",
+      "destination": "/seo/en/cities/candiac.html"
+    },
+    {
+      "source": "/es/ciudades/candiac",
+      "destination": "/seo/es/ciudades/candiac.html"
+    },
+    {
+      "source": "/fr/villes/terrebonne",
+      "destination": "/seo/fr/villes/terrebonne.html"
+    },
+    {
+      "source": "/en/cities/terrebonne",
+      "destination": "/seo/en/cities/terrebonne.html"
+    },
+    {
+      "source": "/es/ciudades/terrebonne",
+      "destination": "/seo/es/ciudades/terrebonne.html"
+    },
+    {
+      "source": "/fr/villes/repentigny",
+      "destination": "/seo/fr/villes/repentigny.html"
+    },
+    {
+      "source": "/en/cities/repentigny",
+      "destination": "/seo/en/cities/repentigny.html"
+    },
+    {
+      "source": "/es/ciudades/repentigny",
+      "destination": "/seo/es/ciudades/repentigny.html"
+    },
+    {
+      "source": "/fr/villes/saint-jerome",
+      "destination": "/seo/fr/villes/saint-jerome.html"
+    },
+    {
+      "source": "/en/cities/saint-jerome",
+      "destination": "/seo/en/cities/saint-jerome.html"
+    },
+    {
+      "source": "/es/ciudades/saint-jerome",
+      "destination": "/seo/es/ciudades/saint-jerome.html"
+    },
+    {
+      "source": "/fr/villes/trois-rivieres",
+      "destination": "/seo/fr/villes/trois-rivieres.html"
+    },
+    {
+      "source": "/en/cities/trois-rivieres",
+      "destination": "/seo/en/cities/trois-rivieres.html"
+    },
+    {
+      "source": "/es/ciudades/trois-rivieres",
+      "destination": "/seo/es/ciudades/trois-rivieres.html"
+    },
+    {
+      "source": "/fr/villes/gatineau",
+      "destination": "/seo/fr/villes/gatineau.html"
+    },
+    {
+      "source": "/en/cities/gatineau",
+      "destination": "/seo/en/cities/gatineau.html"
+    },
+    {
+      "source": "/es/ciudades/gatineau",
+      "destination": "/seo/es/ciudades/gatineau.html"
+    },
+    {
+      "source": "/fr/villes/levis",
+      "destination": "/seo/fr/villes/levis.html"
+    },
+    {
+      "source": "/en/cities/levis",
+      "destination": "/seo/en/cities/levis.html"
+    },
+    {
+      "source": "/es/ciudades/levis",
+      "destination": "/seo/es/ciudades/levis.html"
+    },
+    {
+      "source": "/fr/villes/victoriaville",
+      "destination": "/seo/fr/villes/victoriaville.html"
+    },
+    {
+      "source": "/en/cities/victoriaville",
+      "destination": "/seo/en/cities/victoriaville.html"
+    },
+    {
+      "source": "/es/ciudades/victoriaville",
+      "destination": "/seo/es/ciudades/victoriaville.html"
+    },
+    {
       "source": "/:locale(fr|en|es)",
       "destination": "/index.html"
     },

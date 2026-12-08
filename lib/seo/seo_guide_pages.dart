@@ -1598,4 +1598,558 @@ final List<SeoPage> seoCityPages = [
     ],
   ),
 
+  // --- Vague 2 (8 déc. 2026) : Rive-Sud, Rive-Nord et autres régions. Les pages
+  // de villes sont celles que ChatGPT propose déjà (Analytics, 7-8 déc.). ---
+  SeoPage(
+    id: 'city_la_prairie',
+    kind: SeoPageKind.city,
+    city: 'La Prairie',
+    paths: _l('/fr/villes/la-prairie', '/en/cities/la-prairie', '/es/ciudades/la-prairie'),
+    labels: _l(
+      'La Prairie',
+      'La Prairie',
+      'La Prairie',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à La Prairie | Movi-K',
+      'Furniture delivery in La Prairie | Movi-K',
+      'Entrega de muebles en La Prairie | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à La Prairie et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around La Prairie? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en La Prairie o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à La Prairie',
+      'Furniture and appliance delivery in La Prairie',
+      'Entrega de muebles y electrodomésticos en La Prairie',
+    ),
+    intros: _l(
+      'La Prairie, entre le fleuve et l’autoroute 30 : un divan trouvé sur Marketplace ou un électroménager acheté à Brossard se rend chez vous avec un chauffeur de la Rive-Sud.',
+      'La Prairie, between the river and Highway 30: a sofa found on Marketplace or an appliance bought in Brossard gets to your home with a South Shore driver.',
+      'La Prairie, entre el río y la autopista 30: un sofá encontrado en Marketplace o un electrodoméstico comprado en Brossard llega a tu casa con un conductor de la Rive-Sud.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'La Prairie, Saint-Philippe, Brossard, Candiac, Saint-Constant, Delson et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'La Prairie, Saint-Philippe, Brossard, Candiac, Saint-Constant, Delson and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'La Prairie, Saint-Philippe, Brossard, Candiac, Saint-Constant, Delson y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à La Prairie',
+      'What we deliver in La Prairie',
+      'Lo que entregamos en La Prairie',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_boucherville',
+    kind: SeoPageKind.city,
+    city: 'Boucherville',
+    paths: _l('/fr/villes/boucherville', '/en/cities/boucherville', '/es/ciudades/boucherville'),
+    labels: _l(
+      'Boucherville',
+      'Boucherville',
+      'Boucherville',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Boucherville | Movi-K',
+      'Furniture delivery in Boucherville | Movi-K',
+      'Entrega de muebles en Boucherville | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Boucherville et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Boucherville? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Boucherville o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Boucherville',
+      'Furniture and appliance delivery in Boucherville',
+      'Entrega de muebles y electrodomésticos en Boucherville',
+    ),
+    intros: _l(
+      'Boucherville et son IKEA : la bibliothèque, le matelas ou la cuisine en boîtes qui ne rentrent pas dans l’auto arrivent chez vous avec un chauffeur de la région.',
+      'Boucherville and its IKEA: the bookcase, mattress or flat-packed kitchen that won’t fit in the car reaches your home with a local driver.',
+      'Boucherville y su IKEA: la librería, el colchón o la cocina en cajas que no caben en el auto llegan a tu casa con un conductor de la zona.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Boucherville, Varennes, Sainte-Julie, Saint-Bruno-de-Montarville, Saint-Hubert, Longueuil et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Boucherville, Varennes, Sainte-Julie, Saint-Bruno-de-Montarville, Saint-Hubert, Longueuil and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Boucherville, Varennes, Sainte-Julie, Saint-Bruno-de-Montarville, Saint-Hubert, Longueuil y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Boucherville',
+      'What we deliver in Boucherville',
+      'Lo que entregamos en Boucherville',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_chambly',
+    kind: SeoPageKind.city,
+    city: 'Chambly',
+    paths: _l('/fr/villes/chambly', '/en/cities/chambly', '/es/ciudades/chambly'),
+    labels: _l(
+      'Chambly',
+      'Chambly',
+      'Chambly',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Chambly | Movi-K',
+      'Furniture delivery in Chambly | Movi-K',
+      'Entrega de muebles en Chambly | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Chambly et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Chambly? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Chambly o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Chambly',
+      'Furniture and appliance delivery in Chambly',
+      'Entrega de muebles y electrodomésticos en Chambly',
+    ),
+    intros: _l(
+      'Chambly, au bord du bassin et du Richelieu : un meuble, un électroménager ou quelques boîtes se déplacent sans louer de camion, avec un chauffeur du coin.',
+      'Chambly, by the basin and the Richelieu River: a piece of furniture, an appliance or a few boxes move without renting a truck, with a nearby driver.',
+      'Chambly, junto a la cuenca y el río Richelieu: un mueble, un electrodoméstico o unas cajas se trasladan sin alquilar un camión, con un conductor cercano.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Chambly, Carignan, Richelieu, Saint-Mathias-sur-Richelieu, Marieville, Saint-Basile-le-Grand et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Chambly, Carignan, Richelieu, Saint-Mathias-sur-Richelieu, Marieville, Saint-Basile-le-Grand and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Chambly, Carignan, Richelieu, Saint-Mathias-sur-Richelieu, Marieville, Saint-Basile-le-Grand y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Chambly',
+      'What we deliver in Chambly',
+      'Lo que entregamos en Chambly',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_chateauguay',
+    kind: SeoPageKind.city,
+    city: 'Châteauguay',
+    paths: _l('/fr/villes/chateauguay', '/en/cities/chateauguay', '/es/ciudades/chateauguay'),
+    labels: _l(
+      'Châteauguay',
+      'Châteauguay',
+      'Châteauguay',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Châteauguay | Movi-K',
+      'Furniture delivery in Châteauguay | Movi-K',
+      'Entrega de muebles en Châteauguay | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Châteauguay et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Châteauguay? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Châteauguay o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Châteauguay',
+      'Furniture and appliance delivery in Châteauguay',
+      'Entrega de muebles y electrodomésticos en Châteauguay',
+    ),
+    intros: _l(
+      'Châteauguay, sur la rive sud du lac Saint-Louis : un achat de magasin, une trouvaille Kijiji ou une cuisinière arrivent chez vous avec un chauffeur de la région.',
+      'Châteauguay, on the south shore of Lake Saint-Louis: a store purchase, a Kijiji find or a stove arrives at your home with a local driver.',
+      'Châteauguay, en la orilla sur del lago Saint-Louis: una compra en tienda, un hallazgo de Kijiji o una estufa llegan a tu casa con un conductor de la zona.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Châteauguay, Mercier, Léry, Beauharnois, Sainte-Martine, Saint-Isidore et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Châteauguay, Mercier, Léry, Beauharnois, Sainte-Martine, Saint-Isidore and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Châteauguay, Mercier, Léry, Beauharnois, Sainte-Martine, Saint-Isidore y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Châteauguay',
+      'What we deliver in Châteauguay',
+      'Lo que entregamos en Châteauguay',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_candiac',
+    kind: SeoPageKind.city,
+    city: 'Candiac',
+    paths: _l('/fr/villes/candiac', '/en/cities/candiac', '/es/ciudades/candiac'),
+    labels: _l(
+      'Candiac',
+      'Candiac',
+      'Candiac',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Candiac | Movi-K',
+      'Furniture delivery in Candiac | Movi-K',
+      'Entrega de muebles en Candiac | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Candiac et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Candiac? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Candiac o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Candiac',
+      'Furniture and appliance delivery in Candiac',
+      'Entrega de muebles y electrodomésticos en Candiac',
+    ),
+    intros: _l(
+      'Candiac, au carrefour des autoroutes 15 et 30 : meuble neuf, laveuse ou achat entre voisins, un chauffeur passe le prendre et le dépose chez vous.',
+      'Candiac, where Highways 15 and 30 meet: new furniture, a washer or a purchase from a neighbour, a driver picks it up and drops it at your home.',
+      'Candiac, en el cruce de las autopistas 15 y 30: mueble nuevo, lavadora o compra entre vecinos, un conductor lo recoge y lo deja en tu casa.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Candiac, Delson, Sainte-Catherine, Saint-Constant, La Prairie, Saint-Philippe et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Candiac, Delson, Sainte-Catherine, Saint-Constant, La Prairie, Saint-Philippe and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Candiac, Delson, Sainte-Catherine, Saint-Constant, La Prairie, Saint-Philippe y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Candiac',
+      'What we deliver in Candiac',
+      'Lo que entregamos en Candiac',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_terrebonne',
+    kind: SeoPageKind.city,
+    city: 'Terrebonne',
+    paths: _l('/fr/villes/terrebonne', '/en/cities/terrebonne', '/es/ciudades/terrebonne'),
+    labels: _l(
+      'Terrebonne',
+      'Terrebonne',
+      'Terrebonne',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Terrebonne | Movi-K',
+      'Furniture delivery in Terrebonne | Movi-K',
+      'Entrega de muebles en Terrebonne | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Terrebonne et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Terrebonne? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Terrebonne o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Terrebonne',
+      'Furniture and appliance delivery in Terrebonne',
+      'Entrega de muebles y electrodomésticos en Terrebonne',
+    ),
+    intros: _l(
+      'Terrebonne, Lachenaie et La Plaine : pour le réfrigérateur, le sectionnel ou la remise en boîte qui ne rentre pas dans la voiture, un chauffeur de la Rive-Nord s’en occupe.',
+      'Terrebonne, Lachenaie and La Plaine: for the fridge, the sectional or the boxed shed that won’t fit in the car, a North Shore driver takes care of it.',
+      'Terrebonne, Lachenaie y La Plaine: para el refrigerador, el seccional o el cobertizo en caja que no cabe en el auto, un conductor de la Rive-Nord se encarga.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Terrebonne, Mascouche, Bois-des-Filion, Lorraine, Sainte-Anne-des-Plaines, Laval et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Terrebonne, Mascouche, Bois-des-Filion, Lorraine, Sainte-Anne-des-Plaines, Laval and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Terrebonne, Mascouche, Bois-des-Filion, Lorraine, Sainte-Anne-des-Plaines, Laval y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Terrebonne',
+      'What we deliver in Terrebonne',
+      'Lo que entregamos en Terrebonne',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_repentigny',
+    kind: SeoPageKind.city,
+    city: 'Repentigny',
+    paths: _l('/fr/villes/repentigny', '/en/cities/repentigny', '/es/ciudades/repentigny'),
+    labels: _l(
+      'Repentigny',
+      'Repentigny',
+      'Repentigny',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Repentigny | Movi-K',
+      'Furniture delivery in Repentigny | Movi-K',
+      'Entrega de muebles en Repentigny | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Repentigny et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Repentigny? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Repentigny o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Repentigny',
+      'Furniture and appliance delivery in Repentigny',
+      'Entrega de muebles y electrodomésticos en Repentigny',
+    ),
+    intros: _l(
+      'Repentigny, à la pointe est de la Rive-Nord : un matelas, une cuisinière ou un ensemble de patio se livrent le jour qui vous convient, sans louer de camion.',
+      'Repentigny, at the eastern tip of the North Shore: a mattress, a stove or a patio set is delivered on the day that suits you, without renting a truck.',
+      'Repentigny, en el extremo este de la Rive-Nord: un colchón, una estufa o un juego de patio se entregan el día que te convenga, sin alquilar un camión.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Repentigny, Charlemagne, L’Assomption, L’Épiphanie, Saint-Sulpice, Lavaltrie et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Repentigny, Charlemagne, L’Assomption, L’Épiphanie, Saint-Sulpice, Lavaltrie and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Repentigny, Charlemagne, L’Assomption, L’Épiphanie, Saint-Sulpice, Lavaltrie y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Repentigny',
+      'What we deliver in Repentigny',
+      'Lo que entregamos en Repentigny',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_saint_jerome',
+    kind: SeoPageKind.city,
+    city: 'Saint-Jérôme',
+    paths: _l('/fr/villes/saint-jerome', '/en/cities/saint-jerome', '/es/ciudades/saint-jerome'),
+    labels: _l(
+      'Saint-Jérôme',
+      'Saint-Jérôme',
+      'Saint-Jérôme',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Saint-Jérôme | Movi-K',
+      'Furniture delivery in Saint-Jérôme | Movi-K',
+      'Entrega de muebles en Saint-Jérôme | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Saint-Jérôme et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Saint-Jérôme? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Saint-Jérôme o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Saint-Jérôme',
+      'Furniture and appliance delivery in Saint-Jérôme',
+      'Entrega de muebles y electrodomésticos en Saint-Jérôme',
+    ),
+    intros: _l(
+      'Saint-Jérôme, porte des Laurentides : un meuble pour le chalet, une souffleuse ou des matériaux se rendent à destination avec un chauffeur de la région.',
+      'Saint-Jérôme, gateway to the Laurentians: furniture for the cottage, a snow blower or building materials reach their destination with a local driver.',
+      'Saint-Jérôme, puerta de las Laurentides: un mueble para la cabaña, un quitanieves o materiales llegan a su destino con un conductor de la zona.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Saint-Jérôme, Mirabel, Prévost, Saint-Colomban, Sainte-Sophie, Blainville et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Saint-Jérôme, Mirabel, Prévost, Saint-Colomban, Sainte-Sophie, Blainville and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Saint-Jérôme, Mirabel, Prévost, Saint-Colomban, Sainte-Sophie, Blainville y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Saint-Jérôme',
+      'What we deliver in Saint-Jérôme',
+      'Lo que entregamos en Saint-Jérôme',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_trois_rivieres',
+    kind: SeoPageKind.city,
+    city: 'Trois-Rivières',
+    paths: _l('/fr/villes/trois-rivieres', '/en/cities/trois-rivieres', '/es/ciudades/trois-rivieres'),
+    labels: _l(
+      'Trois-Rivières',
+      'Trois-Rivières',
+      'Trois-Rivières',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Trois-Rivières | Movi-K',
+      'Furniture delivery in Trois-Rivières | Movi-K',
+      'Entrega de muebles en Trois-Rivières | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Trois-Rivières et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Trois-Rivières? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Trois-Rivières o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Trois-Rivières',
+      'Furniture and appliance delivery in Trois-Rivières',
+      'Entrega de muebles y electrodomésticos en Trois-Rivières',
+    ),
+    intros: _l(
+      'Trois-Rivières et la Mauricie : d’un magasin à votre porte, ou d’un vendeur Marketplace à votre logement, un chauffeur transporte ce qui ne rentre pas dans l’auto.',
+      'Trois-Rivières and the Mauricie region: from a store to your door, or from a Marketplace seller to your place, a driver carries what won’t fit in the car.',
+      'Trois-Rivières y la región de Mauricie: de una tienda a tu puerta, o de un vendedor de Marketplace a tu vivienda, un conductor transporta lo que no cabe en el auto.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Trois-Rivières, Cap-de-la-Madeleine, Pointe-du-Lac, Bécancour, Nicolet, Shawinigan et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Trois-Rivières, Cap-de-la-Madeleine, Pointe-du-Lac, Bécancour, Nicolet, Shawinigan and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Trois-Rivières, Cap-de-la-Madeleine, Pointe-du-Lac, Bécancour, Nicolet, Shawinigan y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Trois-Rivières',
+      'What we deliver in Trois-Rivières',
+      'Lo que entregamos en Trois-Rivières',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_gatineau',
+    kind: SeoPageKind.city,
+    city: 'Gatineau',
+    paths: _l('/fr/villes/gatineau', '/en/cities/gatineau', '/es/ciudades/gatineau'),
+    labels: _l(
+      'Gatineau',
+      'Gatineau',
+      'Gatineau',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Gatineau | Movi-K',
+      'Furniture delivery in Gatineau | Movi-K',
+      'Entrega de muebles en Gatineau | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Gatineau et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Gatineau? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Gatineau o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Gatineau',
+      'Furniture and appliance delivery in Gatineau',
+      'Entrega de muebles y electrodomésticos en Gatineau',
+    ),
+    intros: _l(
+      'Gatineau, de Hull à Aylmer et Buckingham : meuble, électroménager ou achat en ligne à ramasser, un chauffeur de l’Outaouais le livre chez vous.',
+      'Gatineau, from Hull to Aylmer and Buckingham: furniture, an appliance or an online purchase to pick up, an Outaouais driver delivers it to your home.',
+      'Gatineau, de Hull a Aylmer y Buckingham: mueble, electrodoméstico o compra en línea por recoger, un conductor del Outaouais lo entrega en tu casa.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Gatineau, Hull, Aylmer, Buckingham, Chelsea, Cantley et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Gatineau, Hull, Aylmer, Buckingham, Chelsea, Cantley and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Gatineau, Hull, Aylmer, Buckingham, Chelsea, Cantley y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Gatineau',
+      'What we deliver in Gatineau',
+      'Lo que entregamos en Gatineau',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_levis',
+    kind: SeoPageKind.city,
+    city: 'Lévis',
+    paths: _l('/fr/villes/levis', '/en/cities/levis', '/es/ciudades/levis'),
+    labels: _l(
+      'Lévis',
+      'Lévis',
+      'Lévis',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Lévis | Movi-K',
+      'Furniture delivery in Lévis | Movi-K',
+      'Entrega de muebles en Lévis | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Lévis et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Lévis? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Lévis o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Lévis',
+      'Furniture and appliance delivery in Lévis',
+      'Entrega de muebles y electrodomésticos en Lévis',
+    ),
+    intros: _l(
+      'Lévis, sur la rive sud de Québec : un divan, une laveuse ou des achats trop gros pour l’auto traversent la ville ou le pont avec un chauffeur de la région.',
+      'Lévis, on the south shore across from Québec City: a sofa, a washer or purchases too big for the car cross town or the bridge with a local driver.',
+      'Lévis, en la orilla sur frente a Quebec: un sofá, una lavadora o compras demasiado grandes para el auto cruzan la ciudad o el puente con un conductor de la zona.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Lévis, Saint-Romuald, Charny, Saint-Nicolas, Saint-Jean-Chrysostome, Québec et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Lévis, Saint-Romuald, Charny, Saint-Nicolas, Saint-Jean-Chrysostome, Québec and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Lévis, Saint-Romuald, Charny, Saint-Nicolas, Saint-Jean-Chrysostome, Québec y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Lévis',
+      'What we deliver in Lévis',
+      'Lo que entregamos en Lévis',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_victoriaville',
+    kind: SeoPageKind.city,
+    city: 'Victoriaville',
+    paths: _l('/fr/villes/victoriaville', '/en/cities/victoriaville', '/es/ciudades/victoriaville'),
+    labels: _l(
+      'Victoriaville',
+      'Victoriaville',
+      'Victoriaville',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Victoriaville | Movi-K',
+      'Furniture delivery in Victoriaville | Movi-K',
+      'Entrega de muebles en Victoriaville | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble, électroménager, achat Marketplace ou petit déménagement à Victoriaville et dans les environs ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Furniture, an appliance, a Marketplace purchase or a small move in or around Victoriaville? Snap a photo, see the exact price and book a local driver.',
+      '¿Un mueble, un electrodoméstico, una compra de Marketplace o una mudanza pequeña en Victoriaville o alrededores? Toma una foto, ve el precio exacto y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Victoriaville',
+      'Furniture and appliance delivery in Victoriaville',
+      'Entrega de muebles y electrodomésticos en Victoriaville',
+    ),
+    intros: _l(
+      'Victoriaville et les Bois-Francs : un meuble d’ici, un électroménager ou une souffleuse se déplacent d’une adresse à l’autre avec un chauffeur du coin.',
+      'Victoriaville and the Bois-Francs region: locally made furniture, an appliance or a snow blower moves from one address to another with a nearby driver.',
+      'Victoriaville y la región de Bois-Francs: un mueble local, un electrodoméstico o un quitanieves se trasladan de una dirección a otra con un conductor cercano.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Victoriaville, Arthabaska, Princeville, Warwick, Plessisville, Kingsey Falls et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Victoriaville, Arthabaska, Princeville, Warwick, Plessisville, Kingsey Falls and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Victoriaville, Arthabaska, Princeville, Warwick, Plessisville, Kingsey Falls y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Victoriaville',
+      'What we deliver in Victoriaville',
+      'Lo que entregamos en Victoriaville',
+    ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
 ];
