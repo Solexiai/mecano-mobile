@@ -17,6 +17,7 @@ import '../l10n/app_strings.dart';
 import '../l10n/home_copy.dart';
 
 part 'seo_guide_pages.dart';
+part 'seo_situation_pages.dart';
 
 const seoLocales = ['fr', 'en', 'es'];
 const seoSiteUrl = 'https://movi-k.com';
@@ -38,7 +39,9 @@ class SeoSection {
 /// core : pages d’origine, chacune avec son propre écran dans l’app.
 /// object, city : pages par objet et par ville (seo_guide_pages.dart),
 /// affichées par SeoGuideScreen.
-enum SeoPageKind { core, object, city }
+/// situation : pages de situations urgentes (seo_situation_pages.dart),
+/// affichées par le même écran.
+enum SeoPageKind { core, object, city, situation }
 
 class SeoPage {
   const SeoPage({
@@ -89,10 +92,15 @@ final List<SeoPage> seoPages = [
   ..._corePages,
   ...seoObjectPages,
   ...seoCityPages,
+  ...seoSituationPages,
 ];
 
-/// Pages par objet et par ville, affichées par SeoGuideScreen.
-final List<SeoPage> seoGuidePages = [...seoObjectPages, ...seoCityPages];
+/// Pages par objet, par ville et par situation, affichées par SeoGuideScreen.
+final List<SeoPage> seoGuidePages = [
+  ...seoObjectPages,
+  ...seoCityPages,
+  ...seoSituationPages,
+];
 
 final List<SeoPage> _corePages = [
   SeoPage(
@@ -545,7 +553,8 @@ class SeoLinkGroup {
   final List<(String, String)> links;
 }
 
-/// Liens entre les pages par objet et par ville, et depuis la page Livraison :
+/// Liens entre les pages par objet, par ville et par situation, et depuis la
+/// page Livraison :
 /// les mêmes dans l’app (SeoGuideScreen, DeliveryLandingScreen) et dans la
 /// page lue par Google. Les autres pages d’origine n’en ont pas.
 List<SeoLinkGroup> seoLinkGroups(SeoPage page, String locale) {
@@ -559,10 +568,18 @@ List<SeoLinkGroup> seoLinkGroups(SeoPage page, String locale) {
     for (final p in [granby, ...seoCityPages])
       if (p.id != page.id) (p.label(locale), p.path(locale)),
   ];
+  final situations = [
+    for (final p in seoSituationPages)
+      if (p.id != page.id) (p.label(locale), p.path(locale)),
+  ];
   return [
     SeoLinkGroup(
       _l('Ce qu’on transporte', 'What we move', 'Lo que transportamos')[locale]!,
       objects,
+    ),
+    SeoLinkGroup(
+      _l('Besoin aujourd’hui ?', 'Need it today?', '¿Lo necesitas hoy?')[locale]!,
+      situations,
     ),
     SeoLinkGroup(
       _l('Livraison par ville', 'Delivery by city', 'Entrega por ciudad')[locale]!,

@@ -958,6 +958,102 @@
       "destination": "/seo/es/ciudades/pointe-aux-trembles.html"
     },
     {
+      "source": "/fr/urgent/frigo-en-panne",
+      "destination": "/seo/fr/urgent/frigo-en-panne.html"
+    },
+    {
+      "source": "/en/urgent/broken-fridge",
+      "destination": "/seo/en/urgent/broken-fridge.html"
+    },
+    {
+      "source": "/es/urgente/refrigerador-averiado",
+      "destination": "/seo/es/urgente/refrigerador-averiado.html"
+    },
+    {
+      "source": "/fr/urgent/laveuse-secheuse-brisee",
+      "destination": "/seo/fr/urgent/laveuse-secheuse-brisee.html"
+    },
+    {
+      "source": "/en/urgent/broken-washer-dryer",
+      "destination": "/seo/en/urgent/broken-washer-dryer.html"
+    },
+    {
+      "source": "/es/urgente/lavadora-secadora-averiada",
+      "destination": "/seo/es/urgente/lavadora-secadora-averiada.html"
+    },
+    {
+      "source": "/fr/urgent/barbecue-brise",
+      "destination": "/seo/fr/urgent/barbecue-brise.html"
+    },
+    {
+      "source": "/en/urgent/broken-bbq",
+      "destination": "/seo/en/urgent/broken-bbq.html"
+    },
+    {
+      "source": "/es/urgente/parrilla-averiada",
+      "destination": "/seo/es/urgente/parrilla-averiada.html"
+    },
+    {
+      "source": "/fr/urgent/achat-ne-rentre-pas-dans-auto",
+      "destination": "/seo/fr/urgent/achat-ne-rentre-pas-dans-auto.html"
+    },
+    {
+      "source": "/en/urgent/purchase-wont-fit-in-car",
+      "destination": "/seo/en/urgent/purchase-wont-fit-in-car.html"
+    },
+    {
+      "source": "/es/urgente/compra-no-cabe-en-auto",
+      "destination": "/seo/es/urgente/compra-no-cabe-en-auto.html"
+    },
+    {
+      "source": "/fr/urgent/vendeur-marketplace-presse",
+      "destination": "/seo/fr/urgent/vendeur-marketplace-presse.html"
+    },
+    {
+      "source": "/en/urgent/marketplace-pickup-today",
+      "destination": "/seo/en/urgent/marketplace-pickup-today.html"
+    },
+    {
+      "source": "/es/urgente/recoger-marketplace-hoy",
+      "destination": "/seo/es/urgente/recoger-marketplace-hoy.html"
+    },
+    {
+      "source": "/fr/urgent/matelas-divan-aujourd-hui",
+      "destination": "/seo/fr/urgent/matelas-divan-aujourd-hui.html"
+    },
+    {
+      "source": "/en/urgent/mattress-sofa-today",
+      "destination": "/seo/en/urgent/mattress-sofa-today.html"
+    },
+    {
+      "source": "/es/urgente/colchon-sofa-hoy",
+      "destination": "/seo/es/urgente/colchon-sofa-hoy.html"
+    },
+    {
+      "source": "/fr/urgent/meuble-a-donner-a-recuperer",
+      "destination": "/seo/fr/urgent/meuble-a-donner-a-recuperer.html"
+    },
+    {
+      "source": "/en/urgent/free-furniture-pickup",
+      "destination": "/seo/en/urgent/free-furniture-pickup.html"
+    },
+    {
+      "source": "/es/urgente/recoger-mueble-regalado",
+      "destination": "/seo/es/urgente/recoger-mueble-regalado.html"
+    },
+    {
+      "source": "/fr/urgent/souffleuse-brisee",
+      "destination": "/seo/fr/urgent/souffleuse-brisee.html"
+    },
+    {
+      "source": "/en/urgent/broken-snow-blower",
+      "destination": "/seo/en/urgent/broken-snow-blower.html"
+    },
+    {
+      "source": "/es/urgente/quitanieves-averiado",
+      "destination": "/seo/es/urgente/quitanieves-averiado.html"
+    },
+    {
       "source": "/:locale(fr|en|es)",
       "destination": "/index.html"
     },

@@ -133,8 +133,10 @@ Map<String, Object?> seoStructuredData(SeoPage page, String locale) {
       {
         '@type': 'Service',
         '@id': '$url#service',
-        // Page par objet : le nom du service est celui de la page.
-        'name': page.kind == SeoPageKind.object
+        // Page par objet ou par situation : le nom du service est celui
+        // de la page.
+        'name': page.kind == SeoPageKind.object ||
+                page.kind == SeoPageKind.situation
             ? _t(page.headings, locale)
             : _t(_serviceType, locale),
         'serviceType': _t(_serviceType, locale),
