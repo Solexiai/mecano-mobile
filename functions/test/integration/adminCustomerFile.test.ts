@@ -144,6 +144,39 @@ it("admin : détail d'une livraison en recherche, part du chauffeur lue sur les 
   }
 });
 
+// Daniel, 2026-12-09 : la fiche dit toujours combien le client paie, combien
+// le livreur reçoit et combien Movi-K reçoit, même avant la première offre.
+it("admin : aucune offre encore partie, part du chauffeur au taux de commission standard", async () => {
+  await db.doc("pricing_versions/cf_pricing_v1").set({
+    commission: { standard_commission_rate: 0.2, minimum_platform_commission: 5, maximum_effective_commission_rate: 0.35 },
+  });
+  await db.doc(`delivery_requests/${MISSION}`).update({
+    status: "searching_driver", completed_at: null, driver_display_name: null, driver_offer_amount: 0,
+    pricing_version: "cf_pricing_v1", customer_total_minor: 9232,
+    quote_breakdown: {
+      missionBaseValue: 32.32, handlingFeesTotal: 60, waitingFee: 0, additionalStopsFee: 0, surchargesTotal: 0,
+      customerDiscountAmount: 0, subtotal: 92.32, customerServiceFee: 0, taxAmount: 0, customerTotal: 92.32,
+    },
+  });
+  try {
+    const file = await getAdminCustomerFile.run(call({ userId: customer }));
+    // 92,32 $ × 20 % = 18,46 $ de commission ; le livreur reçoit 73,86 $.
+    expect(file.missions[0]).toMatchObject({
+      totalMinor: 9232, offeredDrivers: 0,
+      driverShare: { minMinor: 7386, maxMinor: 7386, estimated: true, basis: "standard" },
+      commission: { minMinor: 1846, maxMinor: 1846 },
+      platformKeeps: { minMinor: 1846, maxMinor: 1846 },
+    });
+
+    // Version de prix introuvable : aucun montant inventé.
+    await db.doc(`delivery_requests/${MISSION}`).update({ pricing_version: "cf_pricing_missing" });
+    const unknown = await getAdminCustomerFile.run(call({ userId: customer }));
+    expect(unknown.missions[0]).toMatchObject({ driverShare: null, commission: null, platformKeeps: null });
+  } finally {
+    await db.doc("pricing_versions/cf_pricing_v1").delete();
+  }
+});
+
 it("analyste : ville seulement, téléphone masqué, aucune action", async () => {
   const file = await getAdminCustomerFile.run(call({ userId: customer }, "cf_analyst", ["analyst"]));
   expect(file).toMatchObject({ canAct: false, masked: true });

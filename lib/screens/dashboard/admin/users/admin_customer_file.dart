@@ -162,6 +162,35 @@ class _AdminCustomerFileState extends State<AdminCustomerFile> {
     ),
   );
 
+  /// Un des trois montants d'une livraison : le client paie, le livreur
+  /// reçoit, Movi-K reçoit.
+  Widget _figure(String label, String value, {Key? key}) => Container(
+    key: key,
+    width: 170,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+        ),
+      ],
+    ),
+  );
+
   /// Ventilation du prix client, part du chauffeur et ce que Movi-K garde.
   /// Chiffres du devis verrouillé, servis par le serveur : rien n'est
   /// recalculé ici.
@@ -184,6 +213,37 @@ class _AdminCustomerFileState extends State<AdminCustomerFile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // 2026-12-09 (Daniel) : les trois montants d'abord — combien le
+            // client paie, combien le livreur reçoit, combien Movi-K reçoit.
+            Wrap(
+              key: ValueKey('customer-mission-summary-${m['id']}'),
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _figure(
+                  tr('Le client paie', 'The customer pays', 'El cliente paga'),
+                  _money(m['totalMinor'] as num?),
+                  key: ValueKey('customer-mission-pays-${m['id']}'),
+                ),
+                if (share is Map && keeps is Map) ...[
+                  _figure(
+                    estimated
+                        ? tr('Le livreur reçoit (estimé)', 'The driver gets (estimated)', 'El conductor recibe (estimado)')
+                        : tr('Le livreur reçoit', 'The driver gets', 'El conductor recibe'),
+                    _range(share),
+                    key: ValueKey('customer-mission-driver-${m['id']}'),
+                  ),
+                  _figure(
+                    estimated
+                        ? tr('Movi-K reçoit (estimé)', 'Movi-K gets (estimated)', 'Movi-K recibe (estimado)')
+                        : tr('Movi-K reçoit', 'Movi-K gets', 'Movi-K recibe'),
+                    _range(keeps),
+                    key: ValueKey('customer-mission-platform-${m['id']}'),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
             Text(
               tr('Prix payé par le client', 'Price paid by the customer', 'Precio pagado por el cliente'),
               style: const TextStyle(fontWeight: FontWeight.w800),
@@ -227,7 +287,13 @@ class _AdminCustomerFileState extends State<AdminCustomerFile> {
                     'Before Stripe fees. Taxes are not revenue.',
                     'Antes de los cargos de Stripe. Los impuestos no son ingresos.',
                   ),
-                  if (estimated)
+                  if (estimated && share['basis'] == 'standard')
+                    tr(
+                      'Aucune offre n’est encore partie : part estimée au taux de commission standard. Le montant exact dépend du chauffeur qui accepte.',
+                      'No offer has been sent yet: share estimated at the standard commission rate. The exact amount depends on the driver who accepts.',
+                      'Aún no se envió ninguna oferta: parte estimada con la tasa de comisión estándar. El monto exacto depende del conductor que acepte.',
+                    )
+                  else if (estimated)
                     tr(
                       'Part estimée d’après les offres envoyées : le montant exact dépend du chauffeur qui accepte.',
                       'Share estimated from the offers sent: the exact amount depends on the driver who accepts.',
@@ -239,9 +305,9 @@ class _AdminCustomerFileState extends State<AdminCustomerFile> {
             ] else
               Text(
                 tr(
-                  'La part du chauffeur et la commission s’affichent dès que la livraison est offerte à un chauffeur.',
-                  'The driver share and the commission appear as soon as the delivery is offered to a driver.',
-                  'La parte del conductor y la comisión aparecen en cuanto la entrega se ofrece a un conductor.',
+                  'Part du chauffeur et commission inconnues pour cette livraison : elles s’affichent dès qu’une offre part à un chauffeur.',
+                  'Driver share and commission unknown for this delivery: they appear as soon as an offer goes to a driver.',
+                  'Parte del conductor y comisión desconocidas para esta entrega: aparecen en cuanto se envía una oferta a un conductor.',
                 ),
                 style: const TextStyle(color: AppColors.textSecondary),
               ),
