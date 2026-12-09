@@ -2642,4 +2642,52 @@ final List<SeoPage> seoCityPages = [
     ],
   ),
 
+  // Le Plateau : « au », pas « à » (le test des titres accepte les deux).
+  SeoPage(
+    id: 'city_plateau_mont_royal',
+    kind: SeoPageKind.city,
+    city: 'Plateau-Mont-Royal',
+    paths: _l('/fr/villes/plateau-mont-royal', '/en/cities/plateau-mont-royal', '/es/ciudades/plateau-mont-royal'),
+    labels: _l(
+      'Plateau-Mont-Royal',
+      'Plateau-Mont-Royal',
+      'Plateau-Mont-Royal',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles au Plateau-Mont-Royal | Movi-K',
+      'Furniture delivery in the Plateau-Mont-Royal | Movi-K',
+      'Entrega de muebles en el Plateau-Mont-Royal | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement au Plateau-Mont-Royal, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in the Plateau-Mont-Royal, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en el Plateau-Mont-Royal, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers au Plateau-Mont-Royal',
+      'Furniture and appliance delivery in the Plateau-Mont-Royal',
+      'Entrega de muebles y electrodomésticos en el Plateau-Mont-Royal',
+    ),
+    intros: _l(
+      'Le Plateau-Mont-Royal et le Mile End, quartiers d’escaliers extérieurs et de rues sans stationnement : un meuble usagé trouvé en ligne se rend chez vous avec un chauffeur, sans auto.',
+      'The Plateau-Mont-Royal and Mile End, neighbourhoods of outdoor staircases and streets with no parking: a second-hand piece found online gets to your home with a driver, no car needed.',
+      'El Plateau-Mont-Royal y Mile End, barrios de escaleras exteriores y calles sin estacionamiento: un mueble usado encontrado en línea llega a tu casa con un conductor, sin auto.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Plateau-Mont-Royal, Mile End, Outremont, La Petite-Patrie, Centre-Sud, Ville-Marie et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Plateau-Mont-Royal, Mile End, Outremont, La Petite-Patrie, Centre-Sud, Ville-Marie and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Plateau-Mont-Royal, Mile End, Outremont, La Petite-Patrie, Centre-Sud, Ville-Marie y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre au Plateau-Mont-Royal',
+      'What we deliver in the Plateau-Mont-Royal',
+      'Lo que entregamos en el Plateau-Mont-Royal',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
 ];

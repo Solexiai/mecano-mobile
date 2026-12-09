@@ -1366,4 +1366,25 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/montreal-nord"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/montreal-nord"/>
   </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/plateau-mont-royal</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/plateau-mont-royal"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/plateau-mont-royal</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/plateau-mont-royal"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/plateau-mont-royal</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/plateau-mont-royal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/plateau-mont-royal"/>
+  </url>
 </urlset>

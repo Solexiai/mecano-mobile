@@ -802,6 +802,18 @@
       "destination": "/seo/es/ciudades/montreal-nord.html"
     },
     {
+      "source": "/fr/villes/plateau-mont-royal",
+      "destination": "/seo/fr/villes/plateau-mont-royal.html"
+    },
+    {
+      "source": "/en/cities/plateau-mont-royal",
+      "destination": "/seo/en/cities/plateau-mont-royal.html"
+    },
+    {
+      "source": "/es/ciudades/plateau-mont-royal",
+      "destination": "/seo/es/ciudades/plateau-mont-royal.html"
+    },
+    {
       "source": "/:locale(fr|en|es)",
       "destination": "/index.html"
     },

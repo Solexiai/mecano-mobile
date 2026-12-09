@@ -33,21 +33,21 @@ String _visibleText(String html) => html
     .replaceAll(RegExp(r'<[^>]+>'), ' ');
 
 void main() {
-  test('64 public pages in 3 languages, all in the sitemap', () {
+  test('65 public pages in 3 languages, all in the sitemap', () {
     // 10 pages d’origine, 19 par objet ou service (13 du 11 nov. 2026, puis
-    // petit déménagement, prix et 4 enseignes le 16 nov.), 35 par ville
-    // (13 du 11 nov., 12 de la vague 2 et 10 quartiers de Montréal le 8 déc.).
+    // petit déménagement, prix et 4 enseignes le 16 nov.), 36 par ville
+    // (13 du 11 nov., 12 de la vague 2 et 11 quartiers de Montréal le 8 déc.).
     expect(seoPages.where((p) => p.kind == SeoPageKind.core), hasLength(10));
     expect(seoObjectPages, hasLength(19));
-    expect(seoCityPages, hasLength(35));
-    expect(seoPages, hasLength(64));
-    expect(seoPages.map((p) => p.id).toSet(), hasLength(64));
+    expect(seoCityPages, hasLength(36));
+    expect(seoPages, hasLength(65));
+    expect(seoPages.map((p) => p.id).toSet(), hasLength(65));
     final sitemap = _sitemapPaths();
     final seoPaths = {
       for (final page in seoPages)
         for (final locale in seoLocales) page.path(locale),
     };
-    expect(seoPaths, hasLength(192));
+    expect(seoPaths, hasLength(195));
     for (final path in seoPaths) {
       expect(sitemap, contains(path));
     }
@@ -116,7 +116,7 @@ void main() {
     final pages = renderAllSeoPages(_template);
 
     test('one file per page and language, under /seo/', () {
-      expect(pages, hasLength(192));
+      expect(pages, hasLength(195));
       expect(pages.keys, contains('/seo/fr/transport/refrigerateur.html'));
       expect(pages.keys, contains('/seo/en/cities/sherbrooke.html'));
       expect(pages.keys, contains('/seo/fr.html'));
@@ -318,7 +318,12 @@ void main() {
       expect(graph.any((n) => n['@type'] == 'Service'), isFalse);
       // City pages carry both phrasings people type.
       for (final page in seoCityPages) {
-        expect(page.titles['fr'], startsWith('Livraison et transport de meubles à '), reason: page.id);
+        // « à Brossard », mais « au Plateau-Mont-Royal ».
+        expect(
+          page.titles['fr'],
+          matches(RegExp(r'^Livraison et transport de meubles (à|au) ')),
+          reason: page.id,
+        );
         expect(page.descriptions['fr'], contains('petit déménagement'), reason: page.id);
       }
       expect(
