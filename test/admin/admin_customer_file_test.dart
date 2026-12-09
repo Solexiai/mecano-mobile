@@ -281,15 +281,27 @@ void main() {
 
       final money = find.byKey(const ValueKey('customer-mission-money-m_2'));
       Finder inMoney(String text) => find.descendant(of: money, matching: find.textContaining(text));
+      // Les trois montants d'abord.
+      Finder figure(String name, String text) => find.descendant(
+        of: find.byKey(ValueKey('customer-mission-$name-m_2')),
+        matching: find.textContaining(text),
+      );
+      expect(figure('pays', 'Le client paie'), findsOneWidget);
+      expect(figure('pays', '96,58'), findsOneWidget);
+      expect(figure('driver', 'Le livreur reçoit (estimé)'), findsOneWidget);
+      expect(figure('driver', '64,00'), findsOneWidget);
+      expect(figure('platform', 'Movi-K reçoit (estimé)'), findsOneWidget);
+      expect(figure('platform', '16,00'), findsOneWidget);
       expect(inMoney('60,00'), findsOneWidget); // trajet
       expect(inMoney('15,00'), findsOneWidget); // manutention et options
       expect(inMoney('80,00'), findsOneWidget); // sous-total
       expect(inMoney('12,58'), findsOneWidget); // taxes
-      expect(inMoney('96,58'), findsOneWidget); // total
+      expect(inMoney('96,58'), findsNWidgets(2)); // total : en haut et dans le détail
       expect(inMoney('Part du chauffeur (estimée)'), findsOneWidget);
-      expect(inMoney('64,00'), findsOneWidget); // part du chauffeur, bas de la fourchette
+      expect(inMoney('64,00'), findsNWidgets(2)); // part du chauffeur : en haut et dans le détail
       expect(inMoney('12,00'), findsOneWidget); // commission, bas de la fourchette
       expect(inMoney('Movi-K garde'), findsOneWidget);
+      expect(inMoney('d’après les offres envoyées'), findsOneWidget);
       expect(inMoney('Avant les frais Stripe'), findsOneWidget);
 
       // Ce que voient les chauffeurs : objets, aide demandée et photos.
@@ -316,7 +328,9 @@ void main() {
     final money = find.byKey(const ValueKey('customer-mission-money-m_2'));
     expect(find.descendant(of: money, matching: find.text('Part du chauffeur')), findsOneWidget);
     expect(find.descendant(of: money, matching: find.textContaining('estimée')), findsNothing);
-    expect(find.descendant(of: money, matching: find.textContaining('20,00')), findsOneWidget);
+    expect(find.descendant(of: money, matching: find.text('Le livreur reçoit')), findsOneWidget);
+    expect(find.descendant(of: money, matching: find.text('Movi-K reçoit')), findsOneWidget);
+    expect(find.descendant(of: money, matching: find.textContaining('20,00')), findsNWidgets(2));
     expect(find.textContaining('chauffeur(s)'), findsNothing);
     expect(find.byKey(const ValueKey('customer-mission-load-m_2')), findsNothing);
 
@@ -329,8 +343,36 @@ void main() {
       ..['bookingSnapshot'] = null;
     await _pump(t, _Calls(_file()..['missions'] = [waiting]));
     await _tap(t, find.text('165 Rue des Pins Ouest, Québec → 420 Rue Dollard, Québec'));
-    expect(find.textContaining('dès que la livraison est offerte à un chauffeur'), findsOneWidget);
+    expect(find.textContaining('dès qu’une offre part à un chauffeur'), findsOneWidget);
     expect(find.textContaining('Movi-K garde'), findsNothing);
+    expect(find.byKey(const ValueKey('customer-mission-pays-m_2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('customer-mission-driver-m_2')), findsNothing);
+
+    // Aucune offre encore partie : estimation au taux de commission standard.
+    await t.pumpWidget(const SizedBox());
+    final standard = _detailedMission()
+      ..['offeredDrivers'] = 0
+      ..['driverShare'] = {'minMinor': 6400, 'maxMinor': 6400, 'estimated': true, 'basis': 'standard'}
+      ..['commission'] = {'minMinor': 1600, 'maxMinor': 1600}
+      ..['platformKeeps'] = {'minMinor': 2000, 'maxMinor': 2000}
+      ..['bookingSnapshot'] = null;
+    await _pump(t, _Calls(_file()..['missions'] = [standard]));
+    await _tap(t, find.text('165 Rue des Pins Ouest, Québec → 420 Rue Dollard, Québec'));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('customer-mission-driver-m_2')),
+        matching: find.textContaining('64,00'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('customer-mission-platform-m_2')),
+        matching: find.textContaining('20,00'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('taux de commission standard'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 

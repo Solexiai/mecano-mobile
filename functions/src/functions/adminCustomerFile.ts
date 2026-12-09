@@ -38,11 +38,14 @@ import {
   maskPhone,
   millisOf,
   missionRow,
+  needsStandardShare,
   paymentRow,
   quoteRow,
   summarizeCustomer,
 } from "../lib/customerFile";
 import { failedPrecondition, invalidArgument, notFound, permissionDenied } from "../lib/errors";
+import { toMinorUnits } from "../lib/money";
+import { calculateDriverCompensation } from "../lib/pricingEngine";
 import { RESEND_API_KEY, STRIPE_SECRET_KEY } from "../lib/secrets";
 import { accountEmail, normalizeEmailLocale, sendTransactionalEmail } from "../lib/transactionalEmail";
 import { acquisitionLabel } from "../lib/acquisition";
@@ -117,8 +120,35 @@ export const getAdminCustomerFile = onCall(async (request) => {
         offersByMission.set(m.id, offers.docs.map((d) => d.data()));
       })
   );
+  // Aucune offre encore partie : part du chauffeur au taux de commission
+  // standard de la version de prix du devis (même calcul qu'à l'acceptation,
+  // sans promotion ni Founding Driver). Lecture seulement ; en cas de doute
+  // (version introuvable, devis ancien), aucun montant n'est affiché.
+  const versions = new Map<string, Doc | null>();
+  const standardShares = new Map<string, number>();
+  for (const m of missions) {
+    if (!needsStandardShare(m.data, offersByMission.get(m.id) ?? [])) continue;
+    const version = m.data.pricing_version;
+    if (typeof version !== "string" || !version || version.includes("/")) continue;
+    if (!versions.has(version)) {
+      versions.set(version, (await db.collection("pricing_versions").doc(version).get()).data() ?? null);
+    }
+    const commission = versions.get(version)?.commission;
+    if (!commission || typeof commission.standard_commission_rate !== "number") continue;
+    try {
+      const share = calculateDriverCompensation({
+        pricingResult: m.data.quote_breakdown,
+        resolvedCommission: { rate: commission.standard_commission_rate, program: "standard", reason: "standard_rate" },
+        commissionConfig: commission,
+      }).driverOfferAmount;
+      if (Number.isFinite(share) && share > 0) standardShares.set(m.id, toMinorUnits(share));
+    } catch {
+      // Montant inconnu pour cette livraison : la fiche le dit.
+    }
+  }
   const missionRows = byNewest<ReturnType<typeof missionRow>>(
-    missions.map((m) => missionRow(m.id, m.data, cityOnly, offersByMission.get(m.id) ?? []))
+    missions.map((m) =>
+      missionRow(m.id, m.data, cityOnly, offersByMission.get(m.id) ?? [], standardShares.get(m.id) ?? null))
   );
   // Conditions acceptées et langue : documents privés des 10 dernières réservations.
   const consents: Array<{

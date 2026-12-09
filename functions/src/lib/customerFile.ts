@@ -168,12 +168,16 @@ export interface MinorRange {
  * Part du chauffeur : exacte une fois la livraison acceptée
  * (`driver_offer_amount`). Avant, elle dépend du chauffeur (commission
  * standard, promotion, Founding Driver) : on donne la fourchette des offres
- * envoyées, marquée « estimée ». Commission = sous-total − part du chauffeur
+ * envoyées, marquée « estimée ». Si aucune offre n'est encore partie, on
+ * donne la part au taux de commission standard (`standardShareMinor`,
+ * calculée par l'appelant avec la version de prix du devis), aussi marquée
+ * « estimée » : Daniel veut toujours voir combien le client paie, combien
+ * le livreur reçoit et combien Movi-K reçoit. Commission = sous-total − part du chauffeur
  * (pricingEngine.calculateDriverCompensation). Movi-K garde la commission et
  * les frais de service, avant les frais Stripe ; les taxes ne sont pas un
  * revenu.
  */
-export function missionMoney(mission: Doc, offers: Doc[] = []) {
+export function missionMoney(mission: Doc, offers: Doc[] = [], standardShareMinor: number | null = null) {
   const q = mission.quote_breakdown;
   const subtotalMinor = q && typeof q === "object" ? cents(q.subtotal) : null;
   const price = subtotalMinor === null ? null : {
@@ -190,12 +194,17 @@ export function missionMoney(mission: Doc, offers: Doc[] = []) {
   const offered = offers
     .map((o) => (Number.isSafeInteger(o.driver_offer_minor) ? (o.driver_offer_minor as number) : cents(o.driver_offer_amount) ?? 0))
     .filter((v) => v > 0);
-  const driverShare: (MinorRange & { estimated: boolean }) | null =
+  const standard = Number.isSafeInteger(standardShareMinor) && (standardShareMinor as number) > 0
+    ? (standardShareMinor as number) : null;
+  // basis : d'où vient le montant (accepté, offres envoyées, taux standard).
+  const driverShare: (MinorRange & { estimated: boolean; basis: "accepted" | "offers" | "standard" }) | null =
     accepted !== null && accepted > 0
-      ? { minMinor: accepted, maxMinor: accepted, estimated: false }
+      ? { minMinor: accepted, maxMinor: accepted, estimated: false, basis: "accepted" }
       : offered.length
-        ? { minMinor: Math.min(...offered), maxMinor: Math.max(...offered), estimated: true }
-        : null;
+        ? { minMinor: Math.min(...offered), maxMinor: Math.max(...offered), estimated: true, basis: "offers" }
+        : standard !== null
+          ? { minMinor: standard, maxMinor: standard, estimated: true, basis: "standard" }
+          : null;
 
   // Une plus grosse part au chauffeur laisse une plus petite commission.
   const commission: MinorRange | null = price && driverShare
@@ -234,12 +243,21 @@ export function plainJson(value: unknown, depth = 0): unknown {
   return null;
 }
 
+/** Vrai tant que la part du chauffeur n'est connue ni par l'acceptation ni par une offre. */
+export function needsStandardShare(mission: Doc, offers: Doc[] = []): boolean {
+  const money = missionMoney(mission, offers);
+  return money.driverShare === null && money.price !== null;
+}
+
 /**
  * `offers` : offres envoyées aux chauffeurs pour cette livraison (part
- * estimée tant que personne n'a accepté). Un analyste (`cityOnly`) ne reçoit
+ * estimée tant que personne n'a accepté). `standardShareMinor` : part au taux
+ * standard quand aucune offre n'est partie. Un analyste (`cityOnly`) ne reçoit
  * pas l'instantané de la réservation (accès, notes, photos).
  */
-export function missionRow(id: string, mission: Doc, cityOnly: boolean, offers: Doc[] = []) {
+export function missionRow(
+  id: string, mission: Doc, cityOnly: boolean, offers: Doc[] = [], standardShareMinor: number | null = null
+) {
   const requested = mission.booking_snapshot?.load?.requested_at;
   const snapshot = mission.booking_snapshot;
   return {
@@ -247,7 +265,7 @@ export function missionRow(id: string, mission: Doc, cityOnly: boolean, offers: 
     distanceKm: finiteOrNull(mission.distance_km),
     durationMinutes: finiteOrNull(mission.estimated_duration_minutes),
     vehicleCategory: typeof mission.required_vehicle_category === "string" ? mission.required_vehicle_category : null,
-    ...missionMoney(mission, offers),
+    ...missionMoney(mission, offers, standardShareMinor),
     bookingSnapshot: !cityOnly && snapshot && typeof snapshot === "object"
       ? (plainJson(snapshot) as Record<string, unknown>)
       : null,

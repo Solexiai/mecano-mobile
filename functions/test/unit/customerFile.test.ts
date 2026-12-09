@@ -5,6 +5,7 @@ import {
   maskPhone,
   missionMoney,
   missionRow,
+  needsStandardShare,
   paymentKind,
   paymentRow,
   plainJson,
@@ -95,7 +96,7 @@ describe("customerFile", () => {
 
   it("part du chauffeur : exacte une fois acceptée, sinon la fourchette des offres", () => {
     const accepted = missionMoney({ quote_breakdown: QUOTE, driver_offer_amount: 64 });
-    expect(accepted.driverShare).toEqual({ minMinor: 6400, maxMinor: 6400, estimated: false });
+    expect(accepted.driverShare).toEqual({ minMinor: 6400, maxMinor: 6400, estimated: false, basis: "accepted" });
     expect(accepted.commission).toEqual({ minMinor: 1600, maxMinor: 1600 });
     // Movi-K garde la commission et les frais de service, pas les taxes.
     expect(accepted.platformKeeps).toEqual({ minMinor: 2000, maxMinor: 2000 });
@@ -106,7 +107,7 @@ describe("customerFile", () => {
       { driver_id: "d2", driver_offer_minor: 6800 },
       { driver_id: "d3" },
     ]);
-    expect(offered.driverShare).toEqual({ minMinor: 6400, maxMinor: 6800, estimated: true });
+    expect(offered.driverShare).toEqual({ minMinor: 6400, maxMinor: 6800, estimated: true, basis: "offers" });
     // Une plus grosse part au chauffeur laisse une plus petite commission.
     expect(offered.commission).toEqual({ minMinor: 1200, maxMinor: 1600 });
     expect(offered.platformKeeps).toEqual({ minMinor: 1600, maxMinor: 2000 });
@@ -114,6 +115,27 @@ describe("customerFile", () => {
     // La commission n'est jamais négative.
     expect(missionMoney({ quote_breakdown: QUOTE, driver_offer_amount: 90 }).commission)
       .toEqual({ minMinor: 0, maxMinor: 0 });
+  });
+
+  // Daniel, 2026-12-09 : « il manque combien le client paie, combien le
+  // livreur reçoit et combien Movi-K reçoit », même avant la première offre.
+  it("aucune offre encore partie : part du chauffeur au taux standard, marquée estimée", () => {
+    const waiting = missionMoney({ quote_breakdown: QUOTE, driver_offer_amount: 0 }, [], 6400);
+    expect(waiting.driverShare).toEqual({ minMinor: 6400, maxMinor: 6400, estimated: true, basis: "standard" });
+    expect(waiting.commission).toEqual({ minMinor: 1600, maxMinor: 1600 });
+    expect(waiting.platformKeeps).toEqual({ minMinor: 2000, maxMinor: 2000 });
+    // Une offre envoyée ou une acceptation passe avant le taux standard.
+    expect(missionMoney({ quote_breakdown: QUOTE }, [{ driver_id: "d1", driver_offer_minor: 6800 }], 6400).driverShare)
+      .toMatchObject({ minMinor: 6800, basis: "offers" });
+    expect(missionMoney({ quote_breakdown: QUOTE, driver_offer_amount: 70 }, [], 6400).driverShare)
+      .toMatchObject({ minMinor: 7000, estimated: false, basis: "accepted" });
+    // Taux standard inconnu : aucun montant inventé.
+    expect(missionMoney({ quote_breakdown: QUOTE }, [], null).driverShare).toBeNull();
+    expect(needsStandardShare({ quote_breakdown: QUOTE })).toBe(true);
+    expect(needsStandardShare({ quote_breakdown: QUOTE, driver_offer_amount: 64 })).toBe(false);
+    expect(needsStandardShare({ status: "completed" })).toBe(false);
+    expect(missionRow("m5", { quote_breakdown: QUOTE }, false, [], 6400).driverShare)
+      .toMatchObject({ basis: "standard" });
   });
 
   it("réservation et photos : pour un admin seulement, en JSON simple", () => {
