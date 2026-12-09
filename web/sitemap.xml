@@ -1639,4 +1639,172 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/pointe-aux-trembles"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/pointe-aux-trembles"/>
   </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/frigo-en-panne</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/frigo-en-panne"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-fridge"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/refrigerador-averiado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/frigo-en-panne"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/broken-fridge</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/frigo-en-panne"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-fridge"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/refrigerador-averiado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/frigo-en-panne"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/refrigerador-averiado</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/frigo-en-panne"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-fridge"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/refrigerador-averiado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/frigo-en-panne"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/laveuse-secheuse-brisee</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/laveuse-secheuse-brisee"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-washer-dryer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/lavadora-secadora-averiada"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/laveuse-secheuse-brisee"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/broken-washer-dryer</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/laveuse-secheuse-brisee"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-washer-dryer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/lavadora-secadora-averiada"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/laveuse-secheuse-brisee"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/lavadora-secadora-averiada</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/laveuse-secheuse-brisee"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-washer-dryer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/lavadora-secadora-averiada"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/laveuse-secheuse-brisee"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/barbecue-brise</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/barbecue-brise"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-bbq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/parrilla-averiada"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/barbecue-brise"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/broken-bbq</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/barbecue-brise"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-bbq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/parrilla-averiada"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/barbecue-brise"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/parrilla-averiada</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/barbecue-brise"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-bbq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/parrilla-averiada"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/barbecue-brise"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/achat-ne-rentre-pas-dans-auto</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/achat-ne-rentre-pas-dans-auto"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/purchase-wont-fit-in-car"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/compra-no-cabe-en-auto"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/achat-ne-rentre-pas-dans-auto"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/purchase-wont-fit-in-car</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/achat-ne-rentre-pas-dans-auto"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/purchase-wont-fit-in-car"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/compra-no-cabe-en-auto"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/achat-ne-rentre-pas-dans-auto"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/compra-no-cabe-en-auto</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/achat-ne-rentre-pas-dans-auto"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/purchase-wont-fit-in-car"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/compra-no-cabe-en-auto"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/achat-ne-rentre-pas-dans-auto"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/vendeur-marketplace-presse</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/vendeur-marketplace-presse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/marketplace-pickup-today"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/recoger-marketplace-hoy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/vendeur-marketplace-presse"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/marketplace-pickup-today</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/vendeur-marketplace-presse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/marketplace-pickup-today"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/recoger-marketplace-hoy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/vendeur-marketplace-presse"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/recoger-marketplace-hoy</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/vendeur-marketplace-presse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/marketplace-pickup-today"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/recoger-marketplace-hoy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/vendeur-marketplace-presse"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/matelas-divan-aujourd-hui</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/matelas-divan-aujourd-hui"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/mattress-sofa-today"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/colchon-sofa-hoy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/matelas-divan-aujourd-hui"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/mattress-sofa-today</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/matelas-divan-aujourd-hui"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/mattress-sofa-today"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/colchon-sofa-hoy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/matelas-divan-aujourd-hui"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/colchon-sofa-hoy</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/matelas-divan-aujourd-hui"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/mattress-sofa-today"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/colchon-sofa-hoy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/matelas-divan-aujourd-hui"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/meuble-a-donner-a-recuperer</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/meuble-a-donner-a-recuperer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/free-furniture-pickup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/recoger-mueble-regalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/meuble-a-donner-a-recuperer"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/free-furniture-pickup</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/meuble-a-donner-a-recuperer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/free-furniture-pickup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/recoger-mueble-regalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/meuble-a-donner-a-recuperer"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/recoger-mueble-regalado</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/meuble-a-donner-a-recuperer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/free-furniture-pickup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/recoger-mueble-regalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/meuble-a-donner-a-recuperer"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/urgent/souffleuse-brisee</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/souffleuse-brisee"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-snow-blower"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/quitanieves-averiado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/souffleuse-brisee"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/urgent/broken-snow-blower</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/souffleuse-brisee"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-snow-blower"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/quitanieves-averiado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/souffleuse-brisee"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/urgente/quitanieves-averiado</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/urgent/souffleuse-brisee"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/urgent/broken-snow-blower"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/urgente/quitanieves-averiado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/urgent/souffleuse-brisee"/>
+  </url>
 </urlset>

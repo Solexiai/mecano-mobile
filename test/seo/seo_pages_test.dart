@@ -33,21 +33,23 @@ String _visibleText(String html) => html
     .replaceAll(RegExp(r'<[^>]+>'), ' ');
 
 void main() {
-  test('77 public pages in 3 languages, all in the sitemap', () {
+  test('85 public pages in 3 languages, all in the sitemap', () {
     // 10 pages d’origine, 19 par objet ou service (13 du 11 nov. 2026, puis
     // petit déménagement, prix et 4 enseignes le 16 nov.), 48 par ville
-    // (13 du 11 nov., 12 de la vague 2 et 23 quartiers de Montréal le 8 déc.).
+    // (13 du 11 nov., 12 de la vague 2 et 23 quartiers de Montréal le 8 déc.)
+    // et 8 situations urgentes (8 déc.).
     expect(seoPages.where((p) => p.kind == SeoPageKind.core), hasLength(10));
     expect(seoObjectPages, hasLength(19));
     expect(seoCityPages, hasLength(48));
-    expect(seoPages, hasLength(77));
-    expect(seoPages.map((p) => p.id).toSet(), hasLength(77));
+    expect(seoSituationPages, hasLength(8));
+    expect(seoPages, hasLength(85));
+    expect(seoPages.map((p) => p.id).toSet(), hasLength(85));
     final sitemap = _sitemapPaths();
     final seoPaths = {
       for (final page in seoPages)
         for (final locale in seoLocales) page.path(locale),
     };
-    expect(seoPaths, hasLength(231));
+    expect(seoPaths, hasLength(255));
     for (final path in seoPaths) {
       expect(sitemap, contains(path));
     }
@@ -116,9 +118,10 @@ void main() {
     final pages = renderAllSeoPages(_template);
 
     test('one file per page and language, under /seo/', () {
-      expect(pages, hasLength(231));
+      expect(pages, hasLength(255));
       expect(pages.keys, contains('/seo/fr/transport/refrigerateur.html'));
       expect(pages.keys, contains('/seo/en/cities/sherbrooke.html'));
+      expect(pages.keys, contains('/seo/es/urgente/parrilla-averiada.html'));
       expect(pages.keys, contains('/seo/fr.html'));
       expect(pages.keys, contains('/seo/en/pricing.html'));
       expect(pages.keys, contains('/seo/es/convertirse-conductor.html'));
@@ -257,7 +260,7 @@ void main() {
         for (final locale in seoLocales) {
           final html = pages[page.file(locale)]!;
           final groups = seoLinkGroups(page, locale);
-          expect(groups, hasLength(2), reason: page.id);
+          expect(groups, hasLength(3), reason: page.id);
           for (final other in [...seoGuidePages, seoPageForPath('/fr/granby')!]) {
             if (other.id == page.id) continue;
             expect(html, contains('href="${other.path(locale)}"'), reason: '${page.id} → ${other.id}');
@@ -333,7 +336,67 @@ void main() {
       expect(faqItems('fr').map((i) => i.$1), contains('Faites-vous les petits déménagements ?'));
     });
 
+    // Daniel, 8 déc. 2026 : le « double problème » (il faut un objet
+    // aujourd’hui et un moyen d’aller le chercher).
+    test('urgent situations: own text, transport only, no promised delay', () {
+      for (final locale in seoLocales) {
+        for (final kind in [0, 1]) {
+          final bodies = seoSituationPages
+              .map((p) => p.sections[kind].body[locale]!)
+              .toList();
+          expect(bodies.toSet(), hasLength(bodies.length), reason: '$locale/$kind');
+        }
+      }
+      for (final page in seoSituationPages) {
+        expect(page.kind, SeoPageKind.situation);
+        expect(page.city, isNull);
+        expect(page.path('fr'), startsWith('/fr/urgent/'));
+        expect(page.path('en'), startsWith('/en/urgent/'));
+        expect(page.path('es'), startsWith('/es/urgente/'));
+        final body = page.sections.map((s) => s.body['fr']!).join(' ');
+        // Same day only when a driver is available; Movi-K neither sells
+        // nor repairs, and is not affiliated with any store.
+        expect(body, contains('dépend d’un chauffeur disponible'), reason: page.id);
+        expect(body, contains('ne vend rien et ne répare rien'), reason: page.id);
+        expect(body, contains('non affilié'), reason: page.id);
+        expect(body, contains('votre dépôt est remboursé'), reason: page.id);
+        for (final locale in seoLocales) {
+          final all = [
+            page.titles[locale]!,
+            page.descriptions[locale]!,
+            page.headings[locale]!,
+            page.intros[locale]!,
+            ...page.sections.map((s) => s.body[locale]!),
+          ].join(' ').toLowerCase();
+          // No delay in minutes or hours, and nothing is guaranteed.
+          expect(
+            RegExp(r'\d+\s*(min|heure|hour|hora)').hasMatch(all),
+            isFalse,
+            reason: '${page.id}/$locale',
+          );
+          for (final word in ['garanti', 'guarantee', 'garantiz']) {
+            expect(all, isNot(contains(word)), reason: '${page.id}/$locale');
+          }
+        }
+      }
+      final bbq = seoPageForPath('/fr/urgent/barbecue-brise')!;
+      expect(bbq.id, 'situation_bbq');
+      expect(seoLinkGroups(bbq, 'fr')[1].links, hasLength(7));
+      final delivery = seoPages.firstWhere((p) => p.id == 'delivery');
+      expect(seoLinkGroups(delivery, 'en')[1].heading, 'Need it today?');
+      expect(seoLinkGroups(delivery, 'en')[1].links, hasLength(8));
+      final graph = (_jsonLd(pages[bbq.file('fr')]!)['@graph'] as List).cast<Map>();
+      final service = graph.firstWhere((n) => n['@type'] == 'Service');
+      expect(service['name'], 'Barbecue brisé le jour où vous recevez');
+      expect(service.containsKey('areaServed'), isFalse);
+      final crumbs = (graph.firstWhere((n) => n['@type'] == 'BreadcrumbList')['itemListElement'] as List)
+          .cast<Map>();
+      expect(crumbs.map((c) => c['position']), [1, 2, 3]);
+      expect(crumbs[2]['item'], 'https://movi-k.com/fr/urgent/barbecue-brise');
+    });
+
     test('switching language keeps the same page', () {
+      expect(seoPageForPath('/en/urgent/broken-fridge')!.path('es'), '/es/urgente/refrigerador-averiado');
       expect(seoPageForPath('/en/cities/quebec')!.path('fr'), '/fr/villes/quebec');
       expect(seoPageForPath('/fr/transport/refrigerateur')!.path('es'), '/es/transporte/refrigerador');
     });
