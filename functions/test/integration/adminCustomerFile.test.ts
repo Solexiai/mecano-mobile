@@ -130,7 +130,10 @@ it("admin : détail d'une livraison en recherche, part du chauffeur lue sur les 
       commission: { minMinor: 1125, maxMinor: 1500 },
       platformKeeps: { minMinor: 1525, maxMinor: 1900 },
     });
-    expect(file.missions[0].bookingSnapshot.load.items[0].photos).toEqual([`booking_photos/${customer}/draft1/item1/0.jpg`]);
+    expect(file.missions[0].bookingSnapshot).toMatchObject({
+      vehicle_assessment: "driver_judgement",
+      load: { items: [{ quantity: 1, label: "Divan", photos: [`booking_photos/${customer}/draft1/item1/0.jpg`] }] },
+    });
 
     // Un analyste voit les chiffres, pas le détail de la réservation.
     const masked = await getAdminCustomerFile.run(call({ userId: customer }, "cf_analyst", ["analyst"]));
