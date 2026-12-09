@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_colors.dart';
 import '../../../../finance/presentation/money_format.dart';
 import '../../../../l10n/app_strings.dart';
+import '../../../../widgets/booking_load_summary.dart';
 import '../command_center/prospects_panel.dart' show acquisitionChannelLabel;
 
 /// Appel d'une fonction serveur (remplaçable dans les tests).
@@ -20,16 +21,24 @@ typedef CustomerFileCall =
 /// notes internes et actions du personnel. Données servies par
 /// `getAdminCustomerFile` ; un analyste voit une version masquée et ne peut
 /// rien modifier.
+///
+/// 2026-12-09 (Daniel) : chaque livraison montre aussi la distance, la durée
+/// du trajet, la ventilation du prix, la part du chauffeur, la commission
+/// et, pour un admin, ce que voient les chauffeurs : objets, accès et photos.
 class AdminCustomerFile extends StatefulWidget {
   const AdminCustomerFile({
     super.key,
     required this.userId,
     required this.locale,
     this.call,
+    this.photoLoader,
   });
   final String userId;
   final String locale;
   final CustomerFileCall? call;
+
+  /// Lecture d'une photo de réservation (remplaçable dans les tests).
+  final BookingPhotoLoader? photoLoader;
 
   @override
   State<AdminCustomerFile> createState() => _AdminCustomerFileState();
@@ -93,6 +102,153 @@ class _AdminCustomerFileState extends State<AdminCustomerFile> {
     String two(int v) => v.toString().padLeft(2, '0');
     final day = '${two(d.day)}/${two(d.month)}/${d.year}';
     return time ? '$day ${two(d.hour)}:${two(d.minute)}' : day;
+  }
+
+  /// « 12,4 km · environ 18 min de route ».
+  String _routeText(Map m) {
+    final km = m['distanceKm'], minutes = m['durationMinutes'];
+    String duration(num value) {
+      final total = value.round();
+      if (total < 60) return '$total min';
+      return '${total ~/ 60} h ${(total % 60).toString().padLeft(2, '0')}';
+    }
+
+    return [
+      if (km is num)
+        '${widget.locale == 'en' ? km.toStringAsFixed(1) : km.toStringAsFixed(1).replaceAll('.', ',')} km',
+      if (minutes is num)
+        tr(
+          'environ ${duration(minutes)} de route',
+          'about ${duration(minutes)} on the road',
+          'unos ${duration(minutes)} de trayecto',
+        ),
+    ].join(' · ');
+  }
+
+  String _vehicleLabel(String v) => switch (v) {
+    'cargo_van' => tr('Fourgonnette cargo', 'Cargo van', 'Furgoneta de carga'),
+    'pickup_truck' => tr('Camionnette', 'Pickup truck', 'Camioneta'),
+    'box_truck' => tr('Camion fermé', 'Box truck', 'Camión cerrado'),
+    'cube_truck' => tr('Camion cube', 'Cube truck', 'Camión cubo'),
+    'suv' => tr('VUS', 'SUV', 'SUV'),
+    _ => v.replaceAll('_', ' '),
+  };
+
+  /// « 64,00 $ », ou « 64,00 $ à 68,00 $ » pour une fourchette.
+  String _range(Map r) {
+    final min = r['minMinor'] as num?, max = r['maxMinor'] as num?;
+    if (min == max) return _money(min);
+    return '${_money(min)} ${tr('à', 'to', 'a')} ${_money(max)}';
+  }
+
+  Widget _moneyLine(String label, String amount, {bool strong = false}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 12,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: strong ? AppColors.primaryDark : AppColors.textSecondary,
+            fontWeight: strong ? FontWeight.w800 : FontWeight.w400,
+          ),
+        ),
+        Text(
+          amount,
+          style: TextStyle(fontWeight: strong ? FontWeight.w800 : FontWeight.w600),
+        ),
+      ],
+    ),
+  );
+
+  /// Ventilation du prix client, part du chauffeur et ce que Movi-K garde.
+  /// Chiffres du devis verrouillé, servis par le serveur : rien n'est
+  /// recalculé ici.
+  List<Widget> _missionMoney(Map m) {
+    final price = m['price'];
+    if (price is! Map) return const [];
+    num minor(String key) => price[key] as num? ?? 0;
+    final share = m['driverShare'], commission = m['commission'], keeps = m['platformKeeps'];
+    final estimated = share is Map && share['estimated'] == true;
+    return [
+      Container(
+        key: ValueKey('customer-mission-money-${m['id']}'),
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F6FB),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              tr('Prix payé par le client', 'Price paid by the customer', 'Precio pagado por el cliente'),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            _moneyLine(tr('Trajet', 'Route', 'Trayecto'), _money(minor('baseMinor'))),
+            if (minor('handlingMinor') > 0)
+              _moneyLine(
+                tr('Manutention et options', 'Handling and options', 'Manipulación y opciones'),
+                _money(minor('handlingMinor')),
+              ),
+            if (minor('surchargesMinor') > 0)
+              _moneyLine(tr('Suppléments', 'Surcharges', 'Suplementos'), _money(minor('surchargesMinor'))),
+            if (minor('discountMinor') > 0)
+              _moneyLine(tr('Remise', 'Discount', 'Descuento'), '− ${_money(minor('discountMinor'))}'),
+            _moneyLine(tr('Sous-total', 'Subtotal', 'Subtotal'), _money(minor('subtotalMinor'))),
+            _moneyLine(tr('Frais de service', 'Service fee', 'Cargo de servicio'), _money(minor('serviceFeeMinor'))),
+            _moneyLine(tr('Taxes (TPS et TVQ)', 'Taxes (GST and QST)', 'Impuestos (TPS y TVQ)'), _money(minor('taxMinor'))),
+            _moneyLine(tr('Total', 'Total', 'Total'), _money(m['totalMinor'] as num?), strong: true),
+            const Divider(height: 18),
+            Text(
+              tr('Qui reçoit quoi', 'Who gets what', 'Quién recibe qué'),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            if (share is Map && commission is Map && keeps is Map) ...[
+              _moneyLine(
+                estimated
+                    ? tr('Part du chauffeur (estimée)', 'Driver share (estimated)', 'Parte del conductor (estimada)')
+                    : tr('Part du chauffeur', 'Driver share', 'Parte del conductor'),
+                _range(share),
+              ),
+              _moneyLine(tr('Commission Movi-K', 'Movi-K commission', 'Comisión de Movi-K'), _range(commission)),
+              _moneyLine(tr('Frais de service', 'Service fee', 'Cargo de servicio'), _money(minor('serviceFeeMinor'))),
+              _moneyLine(tr('Movi-K garde', 'Movi-K keeps', 'Movi-K conserva'), _range(keeps), strong: true),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  tr(
+                    'Avant les frais Stripe. Les taxes ne sont pas un revenu.',
+                    'Before Stripe fees. Taxes are not revenue.',
+                    'Antes de los cargos de Stripe. Los impuestos no son ingresos.',
+                  ),
+                  if (estimated)
+                    tr(
+                      'Part estimée d’après les offres envoyées : le montant exact dépend du chauffeur qui accepte.',
+                      'Share estimated from the offers sent: the exact amount depends on the driver who accepts.',
+                      'Parte estimada según las ofertas enviadas: el monto exacto depende del conductor que acepte.',
+                    ),
+                ].join(' '),
+                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              ),
+            ] else
+              Text(
+                tr(
+                  'La part du chauffeur et la commission s’affichent dès que la livraison est offerte à un chauffeur.',
+                  'The driver share and the commission appear as soon as the delivery is offered to a driver.',
+                  'La parte del conductor y la comisión aparecen en cuanto la entrega se ofrece a un conductor.',
+                ),
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+          ],
+        ),
+      ),
+    ];
   }
 
   String _missionStatus(String s) => switch (s) {
@@ -418,6 +574,24 @@ class _AdminCustomerFileState extends State<AdminCustomerFile> {
             children: [
               _info(Icons.inventory_2_outlined, tr('Objets', 'Items', 'Objetos'), '${m['items'] ?? '—'}'),
               _info(Icons.local_shipping_outlined, tr('Chauffeur', 'Driver', 'Conductor'), '${m['driverName'] ?? '—'}'),
+              if (m['driverName'] == null && (m['offeredDrivers'] as num? ?? 0) > 0)
+                _info(
+                  Icons.campaign_outlined,
+                  tr('Offerte à', 'Offered to', 'Ofrecida a'),
+                  tr(
+                    '${m['offeredDrivers']} chauffeur(s)',
+                    '${m['offeredDrivers']} driver(s)',
+                    '${m['offeredDrivers']} conductor(es)',
+                  ),
+                ),
+              if (m['distanceKm'] is num || m['durationMinutes'] is num)
+                _info(Icons.route_outlined, tr('Trajet', 'Route', 'Trayecto'), _routeText(m)),
+              if (m['vehicleCategory'] is String)
+                _info(
+                  Icons.airport_shuttle_outlined,
+                  tr('Véhicule requis', 'Vehicle required', 'Vehículo requerido'),
+                  _vehicleLabel(m['vehicleCategory'] as String),
+                ),
               _info(Icons.schedule, tr('Réservée le', 'Booked', 'Reservada'), _date(m['createdAt'])),
               if (m['completedAt'] != null)
                 _info(Icons.check_circle_outline, tr('Livrée le', 'Delivered', 'Entregada'), _date(m['completedAt'])),
@@ -427,6 +601,18 @@ class _AdminCustomerFileState extends State<AdminCustomerFile> {
               if ((m['tipMinor'] as num? ?? 0) > 0)
                 _info(Icons.volunteer_activism, tr('Pourboire', 'Tip', 'Propina'), _money(m['tipMinor'] as num?)),
               _info(Icons.tag, tr('Référence', 'Reference', 'Referencia'), '${m['id']}'),
+              ..._missionMoney(m),
+              // Ce que voient les chauffeurs : objets, dimensions, accès,
+              // aide demandée et photos (admin seulement ; le serveur ne
+              // l'envoie pas à un analyste).
+              if (m['bookingSnapshot'] is Map)
+                BookingLoadSummary(
+                  key: ValueKey('customer-mission-load-${m['id']}'),
+                  snapshot: Map<String, dynamic>.from(m['bookingSnapshot'] as Map),
+                  locale: widget.locale,
+                  photoLoader: widget.photoLoader,
+                  enlargeablePhotos: true,
+                ),
               if (canAct && m['internalTest'] != true)
                 Align(
                   alignment: AlignmentDirectional.centerStart,

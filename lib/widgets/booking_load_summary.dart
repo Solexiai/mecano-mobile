@@ -14,11 +14,16 @@ class BookingLoadSummary extends StatelessWidget {
     required this.locale,
     this.photoLoader,
     this.collapsible = true,
+    this.enlargeablePhotos = false,
   });
   final Map<String, dynamic> snapshot;
   final String locale;
   final bool collapsible;
   final BookingPhotoLoader? photoLoader;
+
+  /// Toucher une photo l'ouvre en grand (fiche client de l'administration,
+  /// 2026-12-09). Ailleurs, les photos restent des vignettes.
+  final bool enlargeablePhotos;
   String tr(String fr, String en, String es) => locale == 'en'
       ? en
       : locale == 'es'
@@ -133,6 +138,7 @@ class BookingLoadSummary extends StatelessWidget {
                         (p) => BookingPhoto(
                           path: p as String,
                           loader: photoLoader,
+                          enlargeable: enlargeablePhotos,
                         ),
                       )
                       .toList(),
@@ -283,9 +289,15 @@ class BookingLoadSummary extends StatelessWidget {
 }
 
 class BookingPhoto extends StatefulWidget {
-  const BookingPhoto({super.key, required this.path, this.loader});
+  const BookingPhoto({
+    super.key,
+    required this.path,
+    this.loader,
+    this.enlargeable = false,
+  });
   final String path;
   final BookingPhotoLoader? loader;
+  final bool enlargeable;
   @override
   State<BookingPhoto> createState() => _BookingPhotoState();
 }
@@ -303,27 +315,39 @@ class _BookingPhotoState extends State<BookingPhoto> {
     }
   }
 
+  Image _image(Uint8List bytes) =>
+      Image.memory(bytes, fit: BoxFit.contain, semanticLabel: 'Photo');
+
   @override
   Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
     key: ValueKey((widget.path, widget.loader)),
     future: _bytes,
-    builder: (context, snapshot) => SizedBox(
-      width: 120,
-      height: 100,
-      child: snapshot.hasData
-          ? Image.memory(
-              snapshot.data!,
-              fit: BoxFit.contain,
-              semanticLabel: 'Photo',
-            )
-          : Center(
-              child: Icon(
-                snapshot.hasError
-                    ? Icons.broken_image_outlined
-                    : Icons.image_outlined,
-              ),
-            ),
-    ),
+    builder: (context, snapshot) {
+      final bytes = snapshot.data;
+      final Widget child;
+      if (bytes == null) {
+        child = Center(
+          child: Icon(
+            snapshot.hasError
+                ? Icons.broken_image_outlined
+                : Icons.image_outlined,
+          ),
+        );
+      } else if (widget.enlargeable) {
+        child = InkWell(
+          key: ValueKey('booking-photo-open-${widget.path}'),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (context) =>
+                Dialog(child: InteractiveViewer(child: _image(bytes))),
+          ),
+          child: _image(bytes),
+        );
+      } else {
+        child = _image(bytes);
+      }
+      return SizedBox(width: 120, height: 100, child: child);
+    },
   );
 }
 

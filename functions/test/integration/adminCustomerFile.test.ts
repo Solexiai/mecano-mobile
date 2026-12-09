@@ -101,6 +101,46 @@ it("admin : fiche complète — compte, chiffres, pastilles, livraisons, paiemen
   expect(views.size).toBeGreaterThanOrEqual(1);
 });
 
+// Daniel, 2026-12-09 : la fiche montre le km, la durée, la ventilation du
+// prix, la part du chauffeur, la commission et la réservation avec ses photos.
+it("admin : détail d'une livraison en recherche, part du chauffeur lue sur les offres", async () => {
+  await db.doc(`delivery_requests/${MISSION}`).update({
+    status: "offered", completed_at: null, driver_display_name: null, driver_offer_amount: 0,
+    distance_km: 12.4, estimated_duration_minutes: 18, required_vehicle_category: "pickup_truck",
+    quote_breakdown: {
+      missionBaseValue: 60, handlingFeesTotal: 15, waitingFee: 0, additionalStopsFee: 0, surchargesTotal: 0,
+      customerDiscountAmount: 0, subtotal: 75, customerServiceFee: 4, taxAmount: 11.83, customerTotal: 90.83,
+    },
+    booking_snapshot: {
+      vehicle_assessment: "driver_judgement",
+      load: {
+        timing_mode: "scheduled", requested_at: "2026-11-12T19:00:00.000Z",
+        items: [{ quantity: 1, label: "Divan", photos: [`booking_photos/${customer}/draft1/item1/0.jpg`] }],
+      },
+    },
+  });
+  await db.doc("delivery_offers/cf_offer_1").set({ mission_id: MISSION, driver_id: "cf_driver_1", status: "pending", driver_offer_minor: 6000 });
+  await db.doc("delivery_offers/cf_offer_2").set({ mission_id: MISSION, driver_id: "cf_driver_2", status: "pending", driver_offer_minor: 6375 });
+  try {
+    const file = await getAdminCustomerFile.run(call({ userId: customer }));
+    expect(file.missions[0]).toMatchObject({
+      distanceKm: 12.4, durationMinutes: 18, vehicleCategory: "pickup_truck", offeredDrivers: 2,
+      price: { baseMinor: 6000, handlingMinor: 1500, subtotalMinor: 7500, serviceFeeMinor: 400, taxMinor: 1183 },
+      driverShare: { minMinor: 6000, maxMinor: 6375, estimated: true },
+      commission: { minMinor: 1125, maxMinor: 1500 },
+      platformKeeps: { minMinor: 1525, maxMinor: 1900 },
+    });
+    expect(file.missions[0].bookingSnapshot.load.items[0].photos).toEqual([`booking_photos/${customer}/draft1/item1/0.jpg`]);
+
+    // Un analyste voit les chiffres, pas le détail de la réservation.
+    const masked = await getAdminCustomerFile.run(call({ userId: customer }, "cf_analyst", ["analyst"]));
+    expect(masked.missions[0]).toMatchObject({ distanceKm: 12.4, bookingSnapshot: null });
+  } finally {
+    await db.doc("delivery_offers/cf_offer_1").delete();
+    await db.doc("delivery_offers/cf_offer_2").delete();
+  }
+});
+
 it("analyste : ville seulement, téléphone masqué, aucune action", async () => {
   const file = await getAdminCustomerFile.run(call({ userId: customer }, "cf_analyst", ["analyst"]));
   expect(file).toMatchObject({ canAct: false, masked: true });

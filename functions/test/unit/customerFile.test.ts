@@ -3,9 +3,11 @@ import {
   addressText,
   customerBadges,
   maskPhone,
+  missionMoney,
   missionRow,
   paymentKind,
   paymentRow,
+  plainJson,
   summarizeCustomer,
 } from "../../src/lib/customerFile";
 
@@ -65,6 +67,74 @@ describe("customerFile", () => {
       booking_snapshot: { load: { items: [{ quantity: 2, label: "Chaise" }] } },
     }, true);
     expect(row).toMatchObject({ pickup: "Granby", totalMinor: 7243, tipMinor: 945, depositStatus: "captured", items: "2 × Chaise" });
+  });
+
+  // Daniel, 2026-12-09 : « voir tous les détails, le km, le temps, combien ça
+  // donne de commission, même les photos ».
+  const QUOTE = {
+    missionBaseValue: 60, handlingFeesTotal: 15, waitingFee: 0, additionalStopsFee: 0, surchargesTotal: 5,
+    customerDiscountAmount: 0, subtotal: 80, customerServiceFee: 4, taxAmount: 12.58, customerTotal: 96.58,
+  };
+
+  it("détail d'une livraison : distance, durée, véhicule et ventilation du prix", () => {
+    const row = missionRow("m2", {
+      status: "searching_driver", distance_km: 12.4, estimated_duration_minutes: 18,
+      required_vehicle_category: "pickup_truck", quote_breakdown: QUOTE, customer_total_minor: 9658,
+    }, false);
+    expect(row).toMatchObject({ distanceKm: 12.4, durationMinutes: 18, vehicleCategory: "pickup_truck" });
+    expect(row.price).toEqual({
+      baseMinor: 6000, handlingMinor: 1500, surchargesMinor: 500, discountMinor: 0,
+      subtotalMinor: 8000, serviceFeeMinor: 400, taxMinor: 1258,
+    });
+    // Personne n'a reçu d'offre : part du chauffeur et commission inconnues.
+    expect(row).toMatchObject({ driverShare: null, commission: null, platformKeeps: null, offeredDrivers: 0 });
+    // Ancienne livraison sans devis détaillé : rien d'inventé.
+    expect(missionRow("m3", { status: "completed" }, false))
+      .toMatchObject({ distanceKm: null, durationMinutes: null, price: null, driverShare: null, bookingSnapshot: null });
+  });
+
+  it("part du chauffeur : exacte une fois acceptée, sinon la fourchette des offres", () => {
+    const accepted = missionMoney({ quote_breakdown: QUOTE, driver_offer_amount: 64 });
+    expect(accepted.driverShare).toEqual({ minMinor: 6400, maxMinor: 6400, estimated: false });
+    expect(accepted.commission).toEqual({ minMinor: 1600, maxMinor: 1600 });
+    // Movi-K garde la commission et les frais de service, pas les taxes.
+    expect(accepted.platformKeeps).toEqual({ minMinor: 2000, maxMinor: 2000 });
+
+    const offered = missionMoney({ quote_breakdown: QUOTE, driver_offer_amount: 0 }, [
+      { driver_id: "d1", driver_offer_minor: 6400 },
+      { driver_id: "d2", driver_offer_minor: 6800 },
+      { driver_id: "d2", driver_offer_minor: 6800 },
+      { driver_id: "d3" },
+    ]);
+    expect(offered.driverShare).toEqual({ minMinor: 6400, maxMinor: 6800, estimated: true });
+    // Une plus grosse part au chauffeur laisse une plus petite commission.
+    expect(offered.commission).toEqual({ minMinor: 1200, maxMinor: 1600 });
+    expect(offered.platformKeeps).toEqual({ minMinor: 1600, maxMinor: 2000 });
+    expect(offered.offeredDrivers).toBe(3);
+    // La commission n'est jamais négative.
+    expect(missionMoney({ quote_breakdown: QUOTE, driver_offer_amount: 90 }).commission)
+      .toEqual({ minMinor: 0, maxMinor: 0 });
+  });
+
+  it("réservation et photos : pour un admin seulement, en JSON simple", () => {
+    const stamp = { toMillis: () => Date.UTC(2026, 11, 9, 19, 43) };
+    const mission = {
+      status: "searching_driver",
+      booking_snapshot: {
+        vehicle_assessment: "driver_judgement",
+        load: { items: [{ quantity: 1, label: "Miroir", photos: ["booking_photos/c1/d1/i1/0.jpg"], weight_kg: null }], saved_at: stamp },
+      },
+    };
+    const admin = missionRow("m4", mission, false);
+    expect(admin.bookingSnapshot).toEqual({
+      vehicle_assessment: "driver_judgement",
+      load: {
+        items: [{ quantity: 1, label: "Miroir", photos: ["booking_photos/c1/d1/i1/0.jpg"], weight_kg: null }],
+        saved_at: "2026-12-09T19:43:00.000Z",
+      },
+    });
+    expect(missionRow("m4", mission, true).bookingSnapshot).toBeNull();
+    expect(plainJson({ a: Number.NaN, b: [1, "x", true], c: new Map() })).toEqual({ a: null, b: [1, "x", true], c: null });
   });
 
   it("paiement : lien Stripe (test ou réel) et reçu seulement si encaissé", () => {
