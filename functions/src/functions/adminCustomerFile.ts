@@ -5,9 +5,11 @@
 //   - getAdminCustomerFile (analyste et plus) : tout ce qu'un agent doit voir
 //     en 30 secondes — compte, chiffres clés, pastilles, livraisons, prix
 //     calculés sans réservation, paiements, courriels et notifications,
-//     conditions acceptées, notes internes, actions du personnel. Un
-//     analyste ne voit ni le téléphone complet ni les adresses (ville
-//     seulement). Chaque consultation est journalisée (Loi 25).
+//     conditions acceptées, notes internes, actions du personnel. Chaque
+//     livraison porte sa distance, sa durée, la ventilation du prix, la
+//     part du chauffeur, la commission et, pour un admin, le détail de la
+//     réservation avec ses photos (2026-12-09). Un analyste ne voit ni le
+//     téléphone complet ni les adresses (ville seulement). Chaque consultation est journalisée (Loi 25).
 //   - addCustomerNote / setCustomerNotePinned (admin et plus) : notes
 //     internes, jamais visibles par le client.
 //   - resendCustomerEmail (admin et plus) : renvoyer la confirmation de
@@ -103,7 +105,21 @@ export const getAdminCustomerFile = onCall(async (request) => {
   const createdAt = authUser?.metadata.creationTime ?? null;
   const createdAtMs = createdAt ? Date.parse(createdAt) : millisOf(user.created_at);
 
-  const missionRows = byNewest<ReturnType<typeof missionRow>>(missions.map((m) => missionRow(m.id, m.data, cityOnly)));
+  // Part du chauffeur avant l'acceptation : elle est sur les offres envoyées
+  // (2026-12-09). Seulement pour les livraisons encore sans chauffeur.
+  const offersByMission = new Map<string, Doc[]>();
+  await Promise.all(
+    missions
+      .filter((m) => ["searching_driver", "offered"].includes(m.data.status))
+      .slice(0, 20)
+      .map(async (m) => {
+        const offers = await db.collection("delivery_offers").where("mission_id", "==", m.id).limit(100).get();
+        offersByMission.set(m.id, offers.docs.map((d) => d.data()));
+      })
+  );
+  const missionRows = byNewest<ReturnType<typeof missionRow>>(
+    missions.map((m) => missionRow(m.id, m.data, cityOnly, offersByMission.get(m.id) ?? []))
+  );
   // Conditions acceptées et langue : documents privés des 10 dernières réservations.
   const consents: Array<{
     missionId: string; termsVersion: string | null; acceptedAt: string | null; locale: string | null; marketing: boolean;

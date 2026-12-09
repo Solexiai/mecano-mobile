@@ -1,7 +1,62 @@
 // Fiche client du service client (Daniel, 2026-11-10, phase 1).
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movik_connect/screens/dashboard/admin/users/admin_customer_file.dart';
+import 'package:movik_connect/widgets/booking_load_summary.dart';
+
+/// Livraison encore sans chauffeur, avec tout le détail (Daniel, 2026-12-09).
+Map<String, dynamic> _detailedMission() => {
+  'id': 'm_2',
+  'status': 'offered',
+  'pickup': '165 Rue des Pins Ouest, Québec',
+  'dropoff': '420 Rue Dollard, Québec',
+  'items': '1 × Base de lit, 1 × Grand miroir',
+  'totalMinor': 9658,
+  'createdAt': '2026-12-09T19:43:00.000Z',
+  'pickupAt': '2026-12-12T17:00:00.000Z',
+  'driverName': null,
+  'depositStatus': 'captured',
+  'tipMinor': 0,
+  'distanceKm': 12.4,
+  'durationMinutes': 18,
+  'vehicleCategory': 'pickup_truck',
+  'offeredDrivers': 7,
+  'price': {
+    'baseMinor': 6000,
+    'handlingMinor': 1500,
+    'surchargesMinor': 500,
+    'discountMinor': 0,
+    'subtotalMinor': 8000,
+    'serviceFeeMinor': 400,
+    'taxMinor': 1258,
+  },
+  'driverShare': {'minMinor': 6400, 'maxMinor': 6800, 'estimated': true},
+  'commission': {'minMinor': 1200, 'maxMinor': 1600},
+  'platformKeeps': {'minMinor': 1600, 'maxMinor': 2000},
+  'bookingSnapshot': {
+    'vehicle_assessment': 'driver_judgement',
+    'load': {
+      'timing_mode': 'scheduled',
+      'requested_at': '2026-12-12T17:00:00.000Z',
+      'items': [
+        {
+          'quantity': 1,
+          'label': 'Grand miroir mural orné',
+          'length_cm': null,
+          'width_cm': null,
+          'height_cm': null,
+          'weight_kg': null,
+          'photos': ['booking_photos/cust_1/draft_1/item_1/0.jpg'],
+        },
+      ],
+      'pickup': {'help': true, 'onsite_help': 'yes'},
+      'dropoff': {'help': false},
+    },
+  },
+};
 
 Map<String, dynamic> _file({bool canAct = true}) => {
   'canAct': canAct,
@@ -128,7 +183,13 @@ class _Calls {
   }
 }
 
-Future<void> _pump(WidgetTester t, _Calls calls, {Size size = const Size(430, 932), double scale = 1}) async {
+Future<void> _pump(
+  WidgetTester t,
+  _Calls calls, {
+  Size size = const Size(430, 932),
+  double scale = 1,
+  BookingPhotoLoader? photoLoader,
+}) async {
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = size;
   t.platformDispatcher.textScaleFactorTestValue = scale;
@@ -143,7 +204,12 @@ Future<void> _pump(WidgetTester t, _Calls calls, {Size size = const Size(430, 93
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            AdminCustomerFile(userId: 'cust_1', locale: 'fr', call: calls.call),
+            AdminCustomerFile(
+              userId: 'cust_1',
+              locale: 'fr',
+              call: calls.call,
+              photoLoader: photoLoader,
+            ),
           ],
         ),
       ),
@@ -190,6 +256,82 @@ void main() {
       {'userId': 'cust_1', 'kind': 'booking_confirmed', 'missionId': 'm_1'},
     );
     expect(find.text('Confirmation renvoyée.'), findsOneWidget);
+  });
+
+  // Daniel, 2026-12-09 : « voir tous les détails, le km, le temps, combien ça
+  // donne de commission, même les photos ».
+  testWidgets('livraison : trajet, prix, part du chauffeur, commission et photos', (t) async {
+    final bytes = File('assets/home/brand_logo.png').readAsBytesSync();
+    final requested = <String>[];
+    Future<Uint8List?> loader(String path) async {
+      requested.add(path);
+      return bytes;
+    }
+
+    final file = _file()..['missions'] = [_detailedMission()];
+    for (final size in [const Size(375, 812), const Size(1440, 900)]) {
+      // Un nouvel écran à chaque taille (sinon la fiche garde son état).
+      await t.pumpWidget(const SizedBox());
+      requested.clear();
+      await _pump(t, _Calls(file), size: size, photoLoader: loader);
+      await _tap(t, find.text('165 Rue des Pins Ouest, Québec → 420 Rue Dollard, Québec'));
+      expect(find.textContaining('12,4 km · environ 18 min de route'), findsOneWidget);
+      expect(find.textContaining('Camionnette'), findsOneWidget);
+      expect(find.textContaining('7 chauffeur(s)'), findsOneWidget);
+
+      final money = find.byKey(const ValueKey('customer-mission-money-m_2'));
+      Finder inMoney(String text) => find.descendant(of: money, matching: find.textContaining(text));
+      expect(inMoney('60,00'), findsOneWidget); // trajet
+      expect(inMoney('15,00'), findsOneWidget); // manutention et options
+      expect(inMoney('80,00'), findsOneWidget); // sous-total
+      expect(inMoney('12,58'), findsOneWidget); // taxes
+      expect(inMoney('96,58'), findsOneWidget); // total
+      expect(inMoney('Part du chauffeur (estimée)'), findsOneWidget);
+      expect(inMoney('64,00'), findsOneWidget); // part du chauffeur, bas de la fourchette
+      expect(inMoney('12,00'), findsOneWidget); // commission, bas de la fourchette
+      expect(inMoney('Movi-K garde'), findsOneWidget);
+      expect(inMoney('Avant les frais Stripe'), findsOneWidget);
+
+      // Ce que voient les chauffeurs : objets, aide demandée et photos.
+      final load = find.byKey(const ValueKey('customer-mission-load-m_2'));
+      expect(load, findsOneWidget);
+      expect(find.descendant(of: load, matching: find.textContaining('Grand miroir mural orné')), findsOneWidget);
+      expect(find.descendant(of: load, matching: find.text('Le chauffeur aide à charger')), findsOneWidget);
+      expect(requested.toSet(), {'booking_photos/cust_1/draft_1/item_1/0.jpg'});
+      expect(find.descendant(of: load, matching: find.byType(Image)), findsOneWidget);
+      expect(t.takeException(), isNull, reason: '$size');
+    }
+  });
+
+  testWidgets('livraison acceptée : part exacte ; sans offre : rien d’inventé', (t) async {
+    final accepted = _detailedMission()
+      ..['driverName'] = 'Marc Caron'
+      ..['status'] = 'assigned'
+      ..['driverShare'] = {'minMinor': 6400, 'maxMinor': 6400, 'estimated': false}
+      ..['commission'] = {'minMinor': 1600, 'maxMinor': 1600}
+      ..['platformKeeps'] = {'minMinor': 2000, 'maxMinor': 2000}
+      ..['bookingSnapshot'] = null;
+    await _pump(t, _Calls(_file()..['missions'] = [accepted]));
+    await _tap(t, find.text('165 Rue des Pins Ouest, Québec → 420 Rue Dollard, Québec'));
+    final money = find.byKey(const ValueKey('customer-mission-money-m_2'));
+    expect(find.descendant(of: money, matching: find.text('Part du chauffeur')), findsOneWidget);
+    expect(find.descendant(of: money, matching: find.textContaining('estimée')), findsNothing);
+    expect(find.descendant(of: money, matching: find.textContaining('20,00')), findsOneWidget);
+    expect(find.textContaining('chauffeur(s)'), findsNothing);
+    expect(find.byKey(const ValueKey('customer-mission-load-m_2')), findsNothing);
+
+    await t.pumpWidget(const SizedBox());
+    final waiting = _detailedMission()
+      ..['offeredDrivers'] = 0
+      ..['driverShare'] = null
+      ..['commission'] = null
+      ..['platformKeeps'] = null
+      ..['bookingSnapshot'] = null;
+    await _pump(t, _Calls(_file()..['missions'] = [waiting]));
+    await _tap(t, find.text('165 Rue des Pins Ouest, Québec → 420 Rue Dollard, Québec'));
+    expect(find.textContaining('dès que la livraison est offerte à un chauffeur'), findsOneWidget);
+    expect(find.textContaining('Movi-K garde'), findsNothing);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('paiements : statut, reçu renvoyé seulement si encaissé', (t) async {

@@ -145,10 +145,112 @@ function itemsText(mission: Doc): string {
   return typeof mission.description === "string" ? mission.description.replace(/;\s*/g, ", ") : "";
 }
 
-export function missionRow(id: string, mission: Doc, cityOnly: boolean) {
+/** Dollars (nombre fini) → cents ; null sinon. */
+function cents(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? Math.round(value * 100) : null;
+}
+
+function finiteOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+export interface MinorRange {
+  minMinor: number;
+  maxMinor: number;
+}
+
+/**
+ * Ventilation du prix verrouillé d'une livraison, part du chauffeur et ce
+ * que Movi-K garde (Daniel, 2026-12-09 : « voir tous les détails, combien
+ * ça donne de commission »). Lecture seulement, à partir du devis verrouillé
+ * (`quote_breakdown`) : rien n'est recalculé avec les tarifs du jour.
+ *
+ * Part du chauffeur : exacte une fois la livraison acceptée
+ * (`driver_offer_amount`). Avant, elle dépend du chauffeur (commission
+ * standard, promotion, Founding Driver) : on donne la fourchette des offres
+ * envoyées, marquée « estimée ». Commission = sous-total − part du chauffeur
+ * (pricingEngine.calculateDriverCompensation). Movi-K garde la commission et
+ * les frais de service, avant les frais Stripe ; les taxes ne sont pas un
+ * revenu.
+ */
+export function missionMoney(mission: Doc, offers: Doc[] = []) {
+  const q = mission.quote_breakdown;
+  const subtotalMinor = q && typeof q === "object" ? cents(q.subtotal) : null;
+  const price = subtotalMinor === null ? null : {
+    baseMinor: cents(q.missionBaseValue) ?? 0,
+    handlingMinor: (cents(q.handlingFeesTotal) ?? 0) + (cents(q.waitingFee) ?? 0) + (cents(q.additionalStopsFee) ?? 0),
+    surchargesMinor: cents(q.surchargesTotal) ?? 0,
+    discountMinor: cents(q.customerDiscountAmount) ?? 0,
+    subtotalMinor,
+    serviceFeeMinor: cents(q.customerServiceFee) ?? 0,
+    taxMinor: cents(q.taxAmount) ?? 0,
+  };
+
+  const accepted = cents(mission.driver_offer_amount);
+  const offered = offers
+    .map((o) => (Number.isSafeInteger(o.driver_offer_minor) ? (o.driver_offer_minor as number) : cents(o.driver_offer_amount) ?? 0))
+    .filter((v) => v > 0);
+  const driverShare: (MinorRange & { estimated: boolean }) | null =
+    accepted !== null && accepted > 0
+      ? { minMinor: accepted, maxMinor: accepted, estimated: false }
+      : offered.length
+        ? { minMinor: Math.min(...offered), maxMinor: Math.max(...offered), estimated: true }
+        : null;
+
+  // Une plus grosse part au chauffeur laisse une plus petite commission.
+  const commission: MinorRange | null = price && driverShare
+    ? {
+        minMinor: Math.max(0, price.subtotalMinor - driverShare.maxMinor),
+        maxMinor: Math.max(0, price.subtotalMinor - driverShare.minMinor),
+      }
+    : null;
+  const platformKeeps: MinorRange | null = price && commission
+    ? { minMinor: commission.minMinor + price.serviceFeeMinor, maxMinor: commission.maxMinor + price.serviceFeeMinor }
+    : null;
+
+  return {
+    price,
+    driverShare,
+    commission,
+    platformKeeps,
+    offeredDrivers: new Set(offers.map((o) => o.driver_id).filter((d) => typeof d === "string" && d)).size,
+  };
+}
+
+/** Instantané Firestore → JSON simple pour l'écran (dates en ISO). */
+export function plainJson(value: unknown, depth = 0): unknown {
+  if (value === null || value === undefined || depth > 8) return null;
+  if (typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (Array.isArray(value)) return value.map((v) => plainJson(v, depth + 1));
+  if (typeof value === "object") {
+    if (typeof (value as { toMillis?: unknown }).toMillis === "function") return isoOf(value);
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null) return null;
+    return Object.fromEntries(
+      Object.entries(value as Doc).map(([key, v]) => [key, plainJson(v, depth + 1)])
+    );
+  }
+  return null;
+}
+
+/**
+ * `offers` : offres envoyées aux chauffeurs pour cette livraison (part
+ * estimée tant que personne n'a accepté). Un analyste (`cityOnly`) ne reçoit
+ * pas l'instantané de la réservation (accès, notes, photos).
+ */
+export function missionRow(id: string, mission: Doc, cityOnly: boolean, offers: Doc[] = []) {
   const requested = mission.booking_snapshot?.load?.requested_at;
+  const snapshot = mission.booking_snapshot;
   return {
     id,
+    distanceKm: finiteOrNull(mission.distance_km),
+    durationMinutes: finiteOrNull(mission.estimated_duration_minutes),
+    vehicleCategory: typeof mission.required_vehicle_category === "string" ? mission.required_vehicle_category : null,
+    ...missionMoney(mission, offers),
+    bookingSnapshot: !cityOnly && snapshot && typeof snapshot === "object"
+      ? (plainJson(snapshot) as Record<string, unknown>)
+      : null,
     status: String(mission.status ?? ""),
     internalTest: mission.assignment_mode === "internal_test",
     createdAt: isoOf(mission.created_at),
