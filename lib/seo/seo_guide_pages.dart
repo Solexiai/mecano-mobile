@@ -76,6 +76,23 @@ final _cityWhat = _l(
     );
 
 
+// Montréal et ses quartiers (Daniel, 8 déc. 2026) : beaucoup de gens n’ont pas
+// d’auto, se déplacent en transport en commun et achètent leurs meubles et
+// électroménagers de seconde main sans pouvoir aller les chercher.
+final _cityNoCar = SeoSection(
+      _l(
+        'Pas d’auto ? Un chauffeur va chercher votre achat',
+        'No car? A driver picks up your purchase',
+        '¿Sin auto? Un conductor recoge tu compra',
+      ),
+      _l(
+        'Vous avez trouvé un meuble ou un électroménager de seconde main à bon prix, mais vous vous déplacez en métro ou en autobus ? Donnez l’adresse du vendeur comme point de ramassage et entendez-vous avec lui sur l’heure : le chauffeur passe prendre l’objet et le livre chez vous. Vous payez le vendeur vous-même ; Movi-K s’occupe du transport, à un prix que vous voyez avant de réserver.',
+        'Found a good deal on second-hand furniture or an appliance, but you get around by metro or bus? Give the seller’s address as the pickup point and agree on a time with them: the driver picks up the item and delivers it to your home. You pay the seller yourself; Movi-K handles the transport, at a price you see before you book.',
+        '¿Encontraste un mueble o un electrodoméstico de segunda mano a buen precio, pero te mueves en metro o en autobús? Indica la dirección del vendedor como punto de recogida y acuerda la hora con él: el conductor recoge el objeto y lo entrega en tu casa. Tú le pagas al vendedor; Movi-K se encarga del transporte, a un precio que ves antes de reservar.',
+      ),
+    );
+
+
 /// Une page par type d’objet : /fr/transport/…, /en/transport/…, /es/transporte/….
 final List<SeoPage> seoObjectPages = [
 
@@ -1486,9 +1503,9 @@ final List<SeoPage> seoCityPages = [
       'Entrega de muebles y electrodomésticos en Montreal',
     ),
     intros: _l(
-      'D’un quartier à l’autre, d’un 3e étage à un rez-de-chaussée : un divan, un frigo ou un achat Marketplace se déplace sans louer de camion ni chercher de stationnement.',
-      'From one neighbourhood to another, from a third floor to a ground floor: a sofa, a fridge or a Marketplace purchase moves without renting a truck or hunting for parking.',
-      'De un barrio a otro, de un tercer piso a una planta baja: un sofá, un refrigerador o una compra de Marketplace se mueve sin alquilar un camión ni buscar estacionamiento.',
+      'Montréal sans auto : le divan, le frigo ou la laveuse de seconde main trouvés sur Marketplace ou Kijiji se rendent chez vous, même si vous vous déplacez en métro, en autobus ou à vélo.',
+      'Montréal without a car: the second-hand sofa, fridge or washer you found on Marketplace or Kijiji gets to your home, even if you get around by metro, bus or bike.',
+      'Montreal sin auto: el sofá, el refrigerador o la lavadora de segunda mano que encontraste en Marketplace o Kijiji llegan a tu casa, aunque te muevas en metro, autobús o bicicleta.',
     ),
     sections: [
       SeoSection(_cityAreaHeading, _l(
@@ -1501,6 +1518,7 @@ final List<SeoPage> seoCityPages = [
       'What we deliver in Montreal',
       'Lo que entregamos en Montreal',
     ), _cityWhat),
+      _cityNoCar,
       _guidePrice,
       _guideDriver,
     ],
@@ -2147,6 +2165,478 @@ final List<SeoPage> seoCityPages = [
       'What we deliver in Victoriaville',
       'Lo que entregamos en Victoriaville',
     ), _cityWhat),
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  // --- Quartiers de Montréal (8 déc. 2026) : acheteurs sans auto, meubles et
+  // électroménagers de seconde main. ---
+  SeoPage(
+    id: 'city_rosemont',
+    kind: SeoPageKind.city,
+    city: 'Rosemont',
+    paths: _l('/fr/villes/rosemont', '/en/cities/rosemont', '/es/ciudades/rosemont'),
+    labels: _l(
+      'Rosemont',
+      'Rosemont',
+      'Rosemont',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Rosemont | Movi-K',
+      'Furniture delivery in Rosemont | Movi-K',
+      'Entrega de muebles en Rosemont | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Rosemont, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Rosemont, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Rosemont, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Rosemont',
+      'Furniture and appliance delivery in Rosemont',
+      'Entrega de muebles y electrodomésticos en Rosemont',
+    ),
+    intros: _l(
+      'Rosemont et La Petite-Patrie : un meuble usagé repéré à quelques stations de métro ne se ramène pas en autobus ; un chauffeur le prend chez le vendeur et le livre à votre porte.',
+      'Rosemont and La Petite-Patrie: a second-hand piece spotted a few metro stops away can’t come home on the bus; a driver picks it up from the seller and brings it to your door.',
+      'Rosemont y La Petite-Patrie: un mueble usado visto a unas estaciones de metro no se trae en autobús; un conductor lo recoge con el vendedor y lo lleva a tu puerta.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Rosemont, La Petite-Patrie, Plateau-Mont-Royal, Villeray, Mercier, Saint-Léonard et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Rosemont, La Petite-Patrie, Plateau-Mont-Royal, Villeray, Mercier, Saint-Léonard and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Rosemont, La Petite-Patrie, Plateau-Mont-Royal, Villeray, Mercier, Saint-Léonard y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Rosemont',
+      'What we deliver in Rosemont',
+      'Lo que entregamos en Rosemont',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_villeray',
+    kind: SeoPageKind.city,
+    city: 'Villeray',
+    paths: _l('/fr/villes/villeray', '/en/cities/villeray', '/es/ciudades/villeray'),
+    labels: _l(
+      'Villeray',
+      'Villeray',
+      'Villeray',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Villeray | Movi-K',
+      'Furniture delivery in Villeray | Movi-K',
+      'Entrega de muebles en Villeray | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Villeray, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Villeray, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Villeray, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Villeray',
+      'Furniture and appliance delivery in Villeray',
+      'Entrega de muebles y electrodomésticos en Villeray',
+    ),
+    intros: _l(
+      'Villeray, Parc-Extension et Saint-Michel : pas besoin d’emprunter une auto pour le frigo ou la table trouvés en ligne, un chauffeur fait le trajet pour vous.',
+      'Villeray, Parc-Extension and Saint-Michel: no need to borrow a car for the fridge or table you found online, a driver makes the trip for you.',
+      'Villeray, Parc-Extension y Saint-Michel: no hace falta pedir prestado un auto para el refrigerador o la mesa que encontraste en línea, un conductor hace el viaje por ti.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Villeray, Parc-Extension, Saint-Michel, Ahuntsic, Rosemont, Outremont et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Villeray, Parc-Extension, Saint-Michel, Ahuntsic, Rosemont, Outremont and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Villeray, Parc-Extension, Saint-Michel, Ahuntsic, Rosemont, Outremont y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Villeray',
+      'What we deliver in Villeray',
+      'Lo que entregamos en Villeray',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_verdun',
+    kind: SeoPageKind.city,
+    city: 'Verdun',
+    paths: _l('/fr/villes/verdun', '/en/cities/verdun', '/es/ciudades/verdun'),
+    labels: _l(
+      'Verdun',
+      'Verdun',
+      'Verdun',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Verdun | Movi-K',
+      'Furniture delivery in Verdun | Movi-K',
+      'Entrega de muebles en Verdun | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Verdun, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Verdun, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Verdun, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Verdun',
+      'Furniture and appliance delivery in Verdun',
+      'Entrega de muebles y electrodomésticos en Verdun',
+    ),
+    intros: _l(
+      'Verdun et L’Île-des-Sœurs : la commode ou la laveuse de seconde main achetée ailleurs en ville arrive chez vous sans auto et sans location de camion.',
+      'Verdun and Nuns’ Island: the second-hand dresser or washer bought elsewhere in the city reaches your home with no car and no truck rental.',
+      'Verdun y L’Île-des-Sœurs: la cómoda o la lavadora de segunda mano comprada en otra parte de la ciudad llega a tu casa sin auto y sin alquilar un camión.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Verdun, L’Île-des-Sœurs, Pointe-Saint-Charles, Saint-Henri, LaSalle, Ville-Émard et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Verdun, L’Île-des-Sœurs, Pointe-Saint-Charles, Saint-Henri, LaSalle, Ville-Émard and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Verdun, L’Île-des-Sœurs, Pointe-Saint-Charles, Saint-Henri, LaSalle, Ville-Émard y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Verdun',
+      'What we deliver in Verdun',
+      'Lo que entregamos en Verdun',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_hochelaga_maisonneuve',
+    kind: SeoPageKind.city,
+    city: 'Hochelaga-Maisonneuve',
+    paths: _l('/fr/villes/hochelaga-maisonneuve', '/en/cities/hochelaga-maisonneuve', '/es/ciudades/hochelaga-maisonneuve'),
+    labels: _l(
+      'Hochelaga-Maisonneuve',
+      'Hochelaga-Maisonneuve',
+      'Hochelaga-Maisonneuve',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Hochelaga-Maisonneuve | Movi-K',
+      'Furniture delivery in Hochelaga-Maisonneuve | Movi-K',
+      'Entrega de muebles en Hochelaga-Maisonneuve | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Hochelaga-Maisonneuve, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Hochelaga-Maisonneuve, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Hochelaga-Maisonneuve, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Hochelaga-Maisonneuve',
+      'Furniture and appliance delivery in Hochelaga-Maisonneuve',
+      'Entrega de muebles y electrodomésticos en Hochelaga-Maisonneuve',
+    ),
+    intros: _l(
+      'Hochelaga-Maisonneuve et Mercier : équiper un logement à petit prix avec de l’usagé, c’est plus simple quand un chauffeur va chercher le divan ou la cuisinière à votre place.',
+      'Hochelaga-Maisonneuve and Mercier: furnishing a home on a budget with second-hand finds is simpler when a driver fetches the sofa or the stove for you.',
+      'Hochelaga-Maisonneuve y Mercier: amueblar una vivienda con poco dinero y cosas usadas es más fácil cuando un conductor va por el sofá o la estufa en tu lugar.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Hochelaga-Maisonneuve, Mercier, Rosemont, Ville-Marie, Anjou, Montréal-Est et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Hochelaga-Maisonneuve, Mercier, Rosemont, Ville-Marie, Anjou, Montréal-Est and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Hochelaga-Maisonneuve, Mercier, Rosemont, Ville-Marie, Anjou, Montréal-Est y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Hochelaga-Maisonneuve',
+      'What we deliver in Hochelaga-Maisonneuve',
+      'Lo que entregamos en Hochelaga-Maisonneuve',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_cote_des_neiges',
+    kind: SeoPageKind.city,
+    city: 'Côte-des-Neiges',
+    paths: _l('/fr/villes/cote-des-neiges', '/en/cities/cote-des-neiges', '/es/ciudades/cote-des-neiges'),
+    labels: _l(
+      'Côte-des-Neiges',
+      'Côte-des-Neiges',
+      'Côte-des-Neiges',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Côte-des-Neiges | Movi-K',
+      'Furniture delivery in Côte-des-Neiges | Movi-K',
+      'Entrega de muebles en Côte-des-Neiges | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Côte-des-Neiges, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Côte-des-Neiges, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Côte-des-Neiges, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Côte-des-Neiges',
+      'Furniture and appliance delivery in Côte-des-Neiges',
+      'Entrega de muebles y electrodomésticos en Côte-des-Neiges',
+    ),
+    intros: _l(
+      'Côte-des-Neiges, près de l’université : étudiants et nouveaux arrivants meublent leur logement avec de l’usagé, et un chauffeur transporte ce qui ne se porte pas dans le métro.',
+      'Côte-des-Neiges, near the university: students and newcomers furnish their homes second-hand, and a driver carries what can’t be taken on the metro.',
+      'Côte-des-Neiges, cerca de la universidad: estudiantes y recién llegados amueblan su vivienda con cosas usadas, y un conductor transporta lo que no se puede llevar en el metro.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Côte-des-Neiges, Outremont, Mont-Royal, Snowdon, Notre-Dame-de-Grâce, Westmount et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Côte-des-Neiges, Outremont, Mont-Royal, Snowdon, Notre-Dame-de-Grâce, Westmount and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Côte-des-Neiges, Outremont, Mont-Royal, Snowdon, Notre-Dame-de-Grâce, Westmount y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Côte-des-Neiges',
+      'What we deliver in Côte-des-Neiges',
+      'Lo que entregamos en Côte-des-Neiges',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_notre_dame_de_grace',
+    kind: SeoPageKind.city,
+    city: 'Notre-Dame-de-Grâce',
+    paths: _l('/fr/villes/notre-dame-de-grace', '/en/cities/notre-dame-de-grace', '/es/ciudades/notre-dame-de-grace'),
+    labels: _l(
+      'Notre-Dame-de-Grâce',
+      'Notre-Dame-de-Grâce',
+      'Notre-Dame-de-Grâce',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Notre-Dame-de-Grâce | Movi-K',
+      'Furniture delivery in Notre-Dame-de-Grâce | Movi-K',
+      'Entrega de muebles en Notre-Dame-de-Grâce | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Notre-Dame-de-Grâce, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Notre-Dame-de-Grâce, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Notre-Dame-de-Grâce, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Notre-Dame-de-Grâce',
+      'Furniture and appliance delivery in Notre-Dame-de-Grâce',
+      'Entrega de muebles y electrodomésticos en Notre-Dame-de-Grâce',
+    ),
+    intros: _l(
+      'Notre-Dame-de-Grâce et Côte-Saint-Luc : une bibliothèque, un matelas ou un électroménager achetés d’un particulier se rendent chez vous le jour choisi.',
+      'Notre-Dame-de-Grâce and Côte-Saint-Luc: a bookcase, a mattress or an appliance bought from a private seller gets to your home on the day you choose.',
+      'Notre-Dame-de-Grâce y Côte-Saint-Luc: una librería, un colchón o un electrodoméstico comprados a un particular llegan a tu casa el día que elijas.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Notre-Dame-de-Grâce, Côte-Saint-Luc, Montréal-Ouest, Hampstead, Westmount, Lachine et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Notre-Dame-de-Grâce, Côte-Saint-Luc, Montréal-Ouest, Hampstead, Westmount, Lachine and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Notre-Dame-de-Grâce, Côte-Saint-Luc, Montréal-Ouest, Hampstead, Westmount, Lachine y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Notre-Dame-de-Grâce',
+      'What we deliver in Notre-Dame-de-Grâce',
+      'Lo que entregamos en Notre-Dame-de-Grâce',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_ahuntsic',
+    kind: SeoPageKind.city,
+    city: 'Ahuntsic',
+    paths: _l('/fr/villes/ahuntsic', '/en/cities/ahuntsic', '/es/ciudades/ahuntsic'),
+    labels: _l(
+      'Ahuntsic',
+      'Ahuntsic',
+      'Ahuntsic',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Ahuntsic | Movi-K',
+      'Furniture delivery in Ahuntsic | Movi-K',
+      'Entrega de muebles en Ahuntsic | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Ahuntsic, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Ahuntsic, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Ahuntsic, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Ahuntsic',
+      'Furniture and appliance delivery in Ahuntsic',
+      'Entrega de muebles y electrodomésticos en Ahuntsic',
+    ),
+    intros: _l(
+      'Ahuntsic et Cartierville : d’une annonce Kijiji dans un autre quartier à votre salon, un chauffeur fait le transport pendant que vous l’attendez chez vous.',
+      'Ahuntsic and Cartierville: from a Kijiji ad in another neighbourhood to your living room, a driver does the hauling while you wait at home.',
+      'Ahuntsic y Cartierville: de un anuncio de Kijiji en otro barrio a tu sala, un conductor hace el transporte mientras lo esperas en casa.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Ahuntsic, Cartierville, Bordeaux, Saint-Laurent, Montréal-Nord, Laval et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Ahuntsic, Cartierville, Bordeaux, Saint-Laurent, Montréal-Nord, Laval and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Ahuntsic, Cartierville, Bordeaux, Saint-Laurent, Montréal-Nord, Laval y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Ahuntsic',
+      'What we deliver in Ahuntsic',
+      'Lo que entregamos en Ahuntsic',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_saint_laurent',
+    kind: SeoPageKind.city,
+    city: 'Saint-Laurent',
+    paths: _l('/fr/villes/saint-laurent', '/en/cities/saint-laurent', '/es/ciudades/saint-laurent'),
+    labels: _l(
+      'Saint-Laurent',
+      'Saint-Laurent',
+      'Saint-Laurent',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Saint-Laurent | Movi-K',
+      'Furniture delivery in Saint-Laurent | Movi-K',
+      'Entrega de muebles en Saint-Laurent | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Saint-Laurent, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Saint-Laurent, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Saint-Laurent, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Saint-Laurent',
+      'Furniture and appliance delivery in Saint-Laurent',
+      'Entrega de muebles y electrodomésticos en Saint-Laurent',
+    ),
+    intros: _l(
+      'Saint-Laurent, où se trouve l’IKEA de Montréal : meuble neuf ou usagé, un chauffeur le livre quand l’auto manque ou qu’elle est trop petite.',
+      'Saint-Laurent, home of the Montréal IKEA: new or second-hand furniture, a driver delivers it when you have no car or the car is too small.',
+      'Saint-Laurent, donde está el IKEA de Montreal: mueble nuevo o usado, un conductor lo entrega cuando no tienes auto o es demasiado pequeño.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Saint-Laurent, Cartierville, Mont-Royal, Dorval, Pierrefonds, Ahuntsic et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Saint-Laurent, Cartierville, Mont-Royal, Dorval, Pierrefonds, Ahuntsic and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Saint-Laurent, Cartierville, Mont-Royal, Dorval, Pierrefonds, Ahuntsic y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Saint-Laurent',
+      'What we deliver in Saint-Laurent',
+      'Lo que entregamos en Saint-Laurent',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_lasalle',
+    kind: SeoPageKind.city,
+    city: 'LaSalle',
+    paths: _l('/fr/villes/lasalle', '/en/cities/lasalle', '/es/ciudades/lasalle'),
+    labels: _l(
+      'LaSalle',
+      'LaSalle',
+      'LaSalle',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à LaSalle | Movi-K',
+      'Furniture delivery in LaSalle | Movi-K',
+      'Entrega de muebles en LaSalle | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à LaSalle, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in LaSalle, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en LaSalle, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à LaSalle',
+      'Furniture and appliance delivery in LaSalle',
+      'Entrega de muebles y electrodomésticos en LaSalle',
+    ),
+    intros: _l(
+      'LaSalle et Lachine : un sofa usagé, un congélateur ou un vélo d’occasion traversent la ville avec un chauffeur, sans demander un service à un ami qui a une auto.',
+      'LaSalle and Lachine: a used sofa, a freezer or a second-hand bike crosses the city with a driver, without asking a favour from a friend who has a car.',
+      'LaSalle y Lachine: un sofá usado, un congelador o una bicicleta de segunda mano cruzan la ciudad con un conductor, sin pedirle el favor a un amigo con auto.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'LaSalle, Lachine, Verdun, Ville-Émard, Côte-Saint-Paul, Dorval et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'LaSalle, Lachine, Verdun, Ville-Émard, Côte-Saint-Paul, Dorval and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'LaSalle, Lachine, Verdun, Ville-Émard, Côte-Saint-Paul, Dorval y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à LaSalle',
+      'What we deliver in LaSalle',
+      'Lo que entregamos en LaSalle',
+    ), _cityWhat),
+      _cityNoCar,
+      _guidePrice,
+      _guideDriver,
+    ],
+  ),
+
+  SeoPage(
+    id: 'city_montreal_nord',
+    kind: SeoPageKind.city,
+    city: 'Montréal-Nord',
+    paths: _l('/fr/villes/montreal-nord', '/en/cities/montreal-nord', '/es/ciudades/montreal-nord'),
+    labels: _l(
+      'Montréal-Nord',
+      'Montréal-Nord',
+      'Montréal-Nord',
+    ),
+    titles: _l(
+      'Livraison et transport de meubles à Montréal-Nord | Movi-K',
+      'Furniture delivery in Montréal-Nord | Movi-K',
+      'Entrega de muebles en Montréal-Nord | Movi-K',
+    ),
+    descriptions: _l(
+      'Meuble ou électroménager usagé, achat Marketplace ou petit déménagement à Montréal-Nord, même sans auto ? Prenez une photo, voyez le prix exact et réservez un chauffeur.',
+      'Second-hand furniture or appliance, a Marketplace purchase or a small move in Montréal-Nord, even without a car? Snap a photo, see the exact price and book a driver.',
+      '¿Un mueble o electrodoméstico usado, una compra de Marketplace o una mudanza pequeña en Montréal-Nord, incluso sin auto? Toma una foto, ve el precio y reserva un conductor.',
+    ),
+    headings: _l(
+      'Livraison de meubles et d’électroménagers à Montréal-Nord',
+      'Furniture and appliance delivery in Montréal-Nord',
+      'Entrega de muebles y electrodomésticos en Montréal-Nord',
+    ),
+    intros: _l(
+      'Montréal-Nord et Saint-Léonard : meubler un logement sans se ruiner, avec des meubles et des électroménagers de seconde main livrés à votre adresse.',
+      'Montréal-Nord and Saint-Léonard: furnish a home without breaking the bank, with second-hand furniture and appliances delivered to your address.',
+      'Montréal-Nord y Saint-Léonard: amuebla una vivienda sin gastar de más, con muebles y electrodomésticos de segunda mano entregados en tu dirección.',
+    ),
+    sections: [
+      SeoSection(_cityAreaHeading, _l(
+      'Montréal-Nord, Saint-Léonard, Saint-Michel, Rivière-des-Prairies, Anjou, Ahuntsic et partout ailleurs, sans limite de distance : il suffit qu’un chauffeur près de votre adresse de ramassage accepte la livraison.',
+      'Montréal-Nord, Saint-Léonard, Saint-Michel, Rivière-des-Prairies, Anjou, Ahuntsic and everywhere else, with no distance limit: a driver near your pickup address just needs to accept the delivery.',
+      'Montréal-Nord, Saint-Léonard, Saint-Michel, Rivière-des-Prairies, Anjou, Ahuntsic y cualquier otro lugar, sin límite de distancia: basta con que un conductor cerca de tu dirección de recogida acepte la entrega.',
+    )),
+      SeoSection(_l(
+      'Ce qu’on livre à Montréal-Nord',
+      'What we deliver in Montréal-Nord',
+      'Lo que entregamos en Montréal-Nord',
+    ), _cityWhat),
+      _cityNoCar,
       _guidePrice,
       _guideDriver,
     ],

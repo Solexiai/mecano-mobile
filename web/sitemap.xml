@@ -1156,4 +1156,214 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/victoriaville"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/victoriaville"/>
   </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/rosemont</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/rosemont"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/rosemont</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/rosemont"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/rosemont</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/rosemont"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/rosemont"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/villeray</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/villeray"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/villeray"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/villeray"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/villeray"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/villeray</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/villeray"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/villeray"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/villeray"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/villeray"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/villeray</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/villeray"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/villeray"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/villeray"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/villeray"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/verdun</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/verdun"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/verdun"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/verdun"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/verdun"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/verdun</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/verdun"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/verdun"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/verdun"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/verdun"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/verdun</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/verdun"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/verdun"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/verdun"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/verdun"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/hochelaga-maisonneuve</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/hochelaga-maisonneuve"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/hochelaga-maisonneuve</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/hochelaga-maisonneuve"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/hochelaga-maisonneuve</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/hochelaga-maisonneuve"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/hochelaga-maisonneuve"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/cote-des-neiges</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/cote-des-neiges"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/cote-des-neiges</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/cote-des-neiges"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/cote-des-neiges</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/cote-des-neiges"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/cote-des-neiges"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/notre-dame-de-grace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/notre-dame-de-grace"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/notre-dame-de-grace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/notre-dame-de-grace"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/notre-dame-de-grace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/notre-dame-de-grace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/notre-dame-de-grace"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/ahuntsic</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/ahuntsic"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/ahuntsic</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/ahuntsic"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/ahuntsic</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/ahuntsic"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/ahuntsic"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/saint-laurent</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/saint-laurent"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/saint-laurent</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/saint-laurent"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/saint-laurent</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/saint-laurent"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/saint-laurent"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/lasalle</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/lasalle"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/lasalle</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/lasalle"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/lasalle</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/lasalle"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/lasalle"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/fr/villes/montreal-nord</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/montreal-nord"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/en/cities/montreal-nord</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/montreal-nord"/>
+  </url>
+  <url>
+    <loc>https://movi-k.com/es/ciudades/montreal-nord</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://movi-k.com/fr/villes/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://movi-k.com/en/cities/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://movi-k.com/es/ciudades/montreal-nord"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://movi-k.com/fr/villes/montreal-nord"/>
+  </url>
 </urlset>

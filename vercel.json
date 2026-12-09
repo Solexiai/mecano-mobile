@@ -682,6 +682,126 @@
       "destination": "/seo/es/ciudades/victoriaville.html"
     },
     {
+      "source": "/fr/villes/rosemont",
+      "destination": "/seo/fr/villes/rosemont.html"
+    },
+    {
+      "source": "/en/cities/rosemont",
+      "destination": "/seo/en/cities/rosemont.html"
+    },
+    {
+      "source": "/es/ciudades/rosemont",
+      "destination": "/seo/es/ciudades/rosemont.html"
+    },
+    {
+      "source": "/fr/villes/villeray",
+      "destination": "/seo/fr/villes/villeray.html"
+    },
+    {
+      "source": "/en/cities/villeray",
+      "destination": "/seo/en/cities/villeray.html"
+    },
+    {
+      "source": "/es/ciudades/villeray",
+      "destination": "/seo/es/ciudades/villeray.html"
+    },
+    {
+      "source": "/fr/villes/verdun",
+      "destination": "/seo/fr/villes/verdun.html"
+    },
+    {
+      "source": "/en/cities/verdun",
+      "destination": "/seo/en/cities/verdun.html"
+    },
+    {
+      "source": "/es/ciudades/verdun",
+      "destination": "/seo/es/ciudades/verdun.html"
+    },
+    {
+      "source": "/fr/villes/hochelaga-maisonneuve",
+      "destination": "/seo/fr/villes/hochelaga-maisonneuve.html"
+    },
+    {
+      "source": "/en/cities/hochelaga-maisonneuve",
+      "destination": "/seo/en/cities/hochelaga-maisonneuve.html"
+    },
+    {
+      "source": "/es/ciudades/hochelaga-maisonneuve",
+      "destination": "/seo/es/ciudades/hochelaga-maisonneuve.html"
+    },
+    {
+      "source": "/fr/villes/cote-des-neiges",
+      "destination": "/seo/fr/villes/cote-des-neiges.html"
+    },
+    {
+      "source": "/en/cities/cote-des-neiges",
+      "destination": "/seo/en/cities/cote-des-neiges.html"
+    },
+    {
+      "source": "/es/ciudades/cote-des-neiges",
+      "destination": "/seo/es/ciudades/cote-des-neiges.html"
+    },
+    {
+      "source": "/fr/villes/notre-dame-de-grace",
+      "destination": "/seo/fr/villes/notre-dame-de-grace.html"
+    },
+    {
+      "source": "/en/cities/notre-dame-de-grace",
+      "destination": "/seo/en/cities/notre-dame-de-grace.html"
+    },
+    {
+      "source": "/es/ciudades/notre-dame-de-grace",
+      "destination": "/seo/es/ciudades/notre-dame-de-grace.html"
+    },
+    {
+      "source": "/fr/villes/ahuntsic",
+      "destination": "/seo/fr/villes/ahuntsic.html"
+    },
+    {
+      "source": "/en/cities/ahuntsic",
+      "destination": "/seo/en/cities/ahuntsic.html"
+    },
+    {
+      "source": "/es/ciudades/ahuntsic",
+      "destination": "/seo/es/ciudades/ahuntsic.html"
+    },
+    {
+      "source": "/fr/villes/saint-laurent",
+      "destination": "/seo/fr/villes/saint-laurent.html"
+    },
+    {
+      "source": "/en/cities/saint-laurent",
+      "destination": "/seo/en/cities/saint-laurent.html"
+    },
+    {
+      "source": "/es/ciudades/saint-laurent",
+      "destination": "/seo/es/ciudades/saint-laurent.html"
+    },
+    {
+      "source": "/fr/villes/lasalle",
+      "destination": "/seo/fr/villes/lasalle.html"
+    },
+    {
+      "source": "/en/cities/lasalle",
+      "destination": "/seo/en/cities/lasalle.html"
+    },
+    {
+      "source": "/es/ciudades/lasalle",
+      "destination": "/seo/es/ciudades/lasalle.html"
+    },
+    {
+      "source": "/fr/villes/montreal-nord",
+      "destination": "/seo/fr/villes/montreal-nord.html"
+    },
+    {
+      "source": "/en/cities/montreal-nord",
+      "destination": "/seo/en/cities/montreal-nord.html"
+    },
+    {
+      "source": "/es/ciudades/montreal-nord",
+      "destination": "/seo/es/ciudades/montreal-nord.html"
+    },
+    {
       "source": "/:locale(fr|en|es)",
       "destination": "/index.html"
     },
