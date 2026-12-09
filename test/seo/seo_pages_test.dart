@@ -33,21 +33,21 @@ String _visibleText(String html) => html
     .replaceAll(RegExp(r'<[^>]+>'), ' ');
 
 void main() {
-  test('65 public pages in 3 languages, all in the sitemap', () {
+  test('77 public pages in 3 languages, all in the sitemap', () {
     // 10 pages d’origine, 19 par objet ou service (13 du 11 nov. 2026, puis
-    // petit déménagement, prix et 4 enseignes le 16 nov.), 36 par ville
-    // (13 du 11 nov., 12 de la vague 2 et 11 quartiers de Montréal le 8 déc.).
+    // petit déménagement, prix et 4 enseignes le 16 nov.), 48 par ville
+    // (13 du 11 nov., 12 de la vague 2 et 23 quartiers de Montréal le 8 déc.).
     expect(seoPages.where((p) => p.kind == SeoPageKind.core), hasLength(10));
     expect(seoObjectPages, hasLength(19));
-    expect(seoCityPages, hasLength(36));
-    expect(seoPages, hasLength(65));
-    expect(seoPages.map((p) => p.id).toSet(), hasLength(65));
+    expect(seoCityPages, hasLength(48));
+    expect(seoPages, hasLength(77));
+    expect(seoPages.map((p) => p.id).toSet(), hasLength(77));
     final sitemap = _sitemapPaths();
     final seoPaths = {
       for (final page in seoPages)
         for (final locale in seoLocales) page.path(locale),
     };
-    expect(seoPaths, hasLength(195));
+    expect(seoPaths, hasLength(231));
     for (final path in seoPaths) {
       expect(sitemap, contains(path));
     }
@@ -116,7 +116,7 @@ void main() {
     final pages = renderAllSeoPages(_template);
 
     test('one file per page and language, under /seo/', () {
-      expect(pages, hasLength(195));
+      expect(pages, hasLength(231));
       expect(pages.keys, contains('/seo/fr/transport/refrigerateur.html'));
       expect(pages.keys, contains('/seo/en/cities/sherbrooke.html'));
       expect(pages.keys, contains('/seo/fr.html'));

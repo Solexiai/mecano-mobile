@@ -814,6 +814,150 @@
       "destination": "/seo/es/ciudades/plateau-mont-royal.html"
     },
     {
+      "source": "/fr/villes/centre-ville-montreal",
+      "destination": "/seo/fr/villes/centre-ville-montreal.html"
+    },
+    {
+      "source": "/en/cities/centre-ville-montreal",
+      "destination": "/seo/en/cities/centre-ville-montreal.html"
+    },
+    {
+      "source": "/es/ciudades/centre-ville-montreal",
+      "destination": "/seo/es/ciudades/centre-ville-montreal.html"
+    },
+    {
+      "source": "/fr/villes/saint-henri",
+      "destination": "/seo/fr/villes/saint-henri.html"
+    },
+    {
+      "source": "/en/cities/saint-henri",
+      "destination": "/seo/en/cities/saint-henri.html"
+    },
+    {
+      "source": "/es/ciudades/saint-henri",
+      "destination": "/seo/es/ciudades/saint-henri.html"
+    },
+    {
+      "source": "/fr/villes/griffintown",
+      "destination": "/seo/fr/villes/griffintown.html"
+    },
+    {
+      "source": "/en/cities/griffintown",
+      "destination": "/seo/en/cities/griffintown.html"
+    },
+    {
+      "source": "/es/ciudades/griffintown",
+      "destination": "/seo/es/ciudades/griffintown.html"
+    },
+    {
+      "source": "/fr/villes/mile-end",
+      "destination": "/seo/fr/villes/mile-end.html"
+    },
+    {
+      "source": "/en/cities/mile-end",
+      "destination": "/seo/en/cities/mile-end.html"
+    },
+    {
+      "source": "/es/ciudades/mile-end",
+      "destination": "/seo/es/ciudades/mile-end.html"
+    },
+    {
+      "source": "/fr/villes/parc-extension",
+      "destination": "/seo/fr/villes/parc-extension.html"
+    },
+    {
+      "source": "/en/cities/parc-extension",
+      "destination": "/seo/en/cities/parc-extension.html"
+    },
+    {
+      "source": "/es/ciudades/parc-extension",
+      "destination": "/seo/es/ciudades/parc-extension.html"
+    },
+    {
+      "source": "/fr/villes/saint-michel",
+      "destination": "/seo/fr/villes/saint-michel.html"
+    },
+    {
+      "source": "/en/cities/saint-michel",
+      "destination": "/seo/en/cities/saint-michel.html"
+    },
+    {
+      "source": "/es/ciudades/saint-michel",
+      "destination": "/seo/es/ciudades/saint-michel.html"
+    },
+    {
+      "source": "/fr/villes/petite-italie",
+      "destination": "/seo/fr/villes/petite-italie.html"
+    },
+    {
+      "source": "/en/cities/petite-italie",
+      "destination": "/seo/en/cities/petite-italie.html"
+    },
+    {
+      "source": "/es/ciudades/petite-italie",
+      "destination": "/seo/es/ciudades/petite-italie.html"
+    },
+    {
+      "source": "/fr/villes/saint-leonard",
+      "destination": "/seo/fr/villes/saint-leonard.html"
+    },
+    {
+      "source": "/en/cities/saint-leonard",
+      "destination": "/seo/en/cities/saint-leonard.html"
+    },
+    {
+      "source": "/es/ciudades/saint-leonard",
+      "destination": "/seo/es/ciudades/saint-leonard.html"
+    },
+    {
+      "source": "/fr/villes/anjou",
+      "destination": "/seo/fr/villes/anjou.html"
+    },
+    {
+      "source": "/en/cities/anjou",
+      "destination": "/seo/en/cities/anjou.html"
+    },
+    {
+      "source": "/es/ciudades/anjou",
+      "destination": "/seo/es/ciudades/anjou.html"
+    },
+    {
+      "source": "/fr/villes/lachine",
+      "destination": "/seo/fr/villes/lachine.html"
+    },
+    {
+      "source": "/en/cities/lachine",
+      "destination": "/seo/en/cities/lachine.html"
+    },
+    {
+      "source": "/es/ciudades/lachine",
+      "destination": "/seo/es/ciudades/lachine.html"
+    },
+    {
+      "source": "/fr/villes/outremont",
+      "destination": "/seo/fr/villes/outremont.html"
+    },
+    {
+      "source": "/en/cities/outremont",
+      "destination": "/seo/en/cities/outremont.html"
+    },
+    {
+      "source": "/es/ciudades/outremont",
+      "destination": "/seo/es/ciudades/outremont.html"
+    },
+    {
+      "source": "/fr/villes/pointe-aux-trembles",
+      "destination": "/seo/fr/villes/pointe-aux-trembles.html"
+    },
+    {
+      "source": "/en/cities/pointe-aux-trembles",
+      "destination": "/seo/en/cities/pointe-aux-trembles.html"
+    },
+    {
+      "source": "/es/ciudades/pointe-aux-trembles",
+      "destination": "/seo/es/ciudades/pointe-aux-trembles.html"
+    },
+    {
       "source": "/:locale(fr|en|es)",
       "destination": "/index.html"
     },
