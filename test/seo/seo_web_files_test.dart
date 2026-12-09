@@ -178,16 +178,16 @@ void main() {
       }
     });
 
-    test('43 public pages in French, English and Spanish', () {
-      // 10 d’origine + 19 par objet ou service + 13 par ville + la page
+    test('78 public pages in French, English and Spanish', () {
+      // 10 d’origine + 19 par objet ou service + 48 par ville + la page
       // d’estimation (2026-11-27). Les 4 pages légales n’y sont plus : elles
       // sont affichées par l’application, sans texte lisible par un robot.
-      expect(locs, hasLength(129));
-      expect(locs.toSet(), hasLength(129));
+      expect(locs, hasLength(234));
+      expect(locs.toSet(), hasLength(234));
       for (final locale in ['fr', 'en', 'es']) {
         expect(
           locs.where((l) => l.startsWith('https://movi-k.com/$locale')),
-          hasLength(43),
+          hasLength(78),
         );
         expect(locs, contains(estimateUrl(locale)));
       }
@@ -210,7 +210,7 @@ void main() {
 
     test('every page lists its fr, en, es and x-default versions', () {
       final entries = RegExp(r'<url>([\s\S]*?)</url>').allMatches(sitemap);
-      expect(entries, hasLength(129));
+      expect(entries, hasLength(234));
       for (final entry in entries) {
         final block = entry.group(1)!;
         final alternates = {
