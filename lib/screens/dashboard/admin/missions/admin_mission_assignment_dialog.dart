@@ -32,10 +32,26 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
   bool _isSuperAdmin = false;
   bool _loadingAccess = true;
 
+  /// Exception véhicule (Daniel, 2026-12-11) : montrer aussi les chauffeurs
+  /// dont le véhicule inscrit ne correspond pas à la demande, parce que le
+  /// chauffeur fera la livraison avec un autre véhicule (camionnette louée).
+  /// Éteinte à chaque ouverture ; la raison est exigée et gardée au dossier
+  /// par le serveur (adminAssignDelivery).
+  bool _vehicleException = false;
+  final _exceptionReason = TextEditingController();
+  static const _reasonMinLength = 10;
+  bool _reasonMissing = false;
+
   @override
   void initState() {
     super.initState();
     _loadAccess();
+  }
+
+  @override
+  void dispose() {
+    _exceptionReason.dispose();
+    super.dispose();
   }
 
   Future<void> _loadAccess() async {
@@ -90,19 +106,13 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
+          final exception = _vehicleException && !_internalTest;
           final drivers =
               snapshot.data!.docs
                   .map((d) => DriverProfileV2.fromJson(d.id, d.data()))
-                  .where(_isEligible)
+                  .where(exception ? _isAssignable : _isEligible)
                   .toList()
                 ..sort((a, b) => a.fullName.compareTo(b.fullName));
-          if (drivers.isEmpty) {
-            return Text(
-              widget.isFrench
-                  ? 'Aucun chauffeur approuvé, disponible et compatible.'
-                  : 'No approved, available and compatible driver.',
-            );
-          }
           return ListView(
             shrinkWrap: true,
             children: [
@@ -114,14 +124,34 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
                 _modeSelector(),
                 const SizedBox(height: 14),
               ],
-              Text(
-                widget.isFrench
-                    ? 'Chauffeurs compatibles avec le véhicule demandé :'
-                    : 'Drivers compatible with the requested vehicle:',
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 10),
-              ...drivers.map(_driverTile),
+              if (!_internalTest) ...[
+                _exceptionSelector(),
+                const SizedBox(height: 14),
+              ],
+              if (drivers.isEmpty)
+                Text(
+                  exception
+                      ? (widget.isFrench
+                            ? 'Aucun chauffeur approuvé et disponible.'
+                            : 'No approved and available driver.')
+                      : (widget.isFrench
+                            ? 'Aucun chauffeur approuvé, disponible et compatible.'
+                            : 'No approved, available and compatible driver.'),
+                )
+              else ...[
+                Text(
+                  exception
+                      ? (widget.isFrench
+                            ? 'Tous les chauffeurs approuvés et disponibles :'
+                            : 'All approved and available drivers:')
+                      : (widget.isFrench
+                            ? 'Chauffeurs compatibles avec le véhicule demandé :'
+                            : 'Drivers compatible with the requested vehicle:'),
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 10),
+                ...drivers.map(_driverTile),
+              ],
             ],
           );
         },
@@ -168,16 +198,74 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
     ),
   );
 
+  Widget _exceptionSelector() => Container(
+    decoration: BoxDecoration(
+      color: AppColors.warning.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
+    ),
+    child: Column(
+      children: [
+        SwitchListTile.adaptive(
+          key: const ValueKey('assign-vehicle-exception'),
+          value: _vehicleException,
+          onChanged: _assigningDriverId == null
+              ? (value) => setState(() => _vehicleException = value)
+              : null,
+          secondary: const Icon(
+            Icons.swap_horiz,
+            color: AppColors.warningText,
+          ),
+          title: Text(
+            widget.isFrench ? 'Exception véhicule' : 'Vehicle exception',
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          subtitle: Text(
+            widget.isFrench
+                ? 'Le chauffeur fera la livraison avec un autre véhicule que celui inscrit (camionnette louée, par exemple).'
+                : 'The driver will do the delivery with a vehicle other than the registered one (a rented pickup, for example).',
+          ),
+        ),
+        if (_vehicleException)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: TextField(
+              key: const ValueKey('assign-vehicle-exception-reason'),
+              controller: _exceptionReason,
+              maxLength: 300,
+              maxLines: 2,
+              minLines: 1,
+              decoration: InputDecoration(
+                labelText: widget.isFrench
+                    ? 'Raison (gardée au dossier)'
+                    : 'Reason (kept on file)',
+                errorText: _reasonMissing
+                    ? (widget.isFrench
+                          ? 'Écrivez la raison (au moins $_reasonMinLength caractères).'
+                          : 'Write the reason (at least $_reasonMinLength characters).')
+                    : null,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// Approuvé, documents valides et pas déjà en mission : ce que le serveur
+  /// exige toujours, même avec l'exception véhicule.
+  bool _isAssignable(DriverProfileV2 driver) =>
+      driver.status == DriverStatus.approved &&
+      driver.documentsAllValid &&
+      driver.onlineStatus != DriverOnlineStatus.onMission;
+
   /// ADM-06 (2026-10-28) : mêmes critères que le serveur (adminAssignDelivery) :
   /// approuvé, documents valides, pas déjà en mission, et une catégorie de
   /// véhicule acceptée parmi celles de la demande. Pour une réservation
   /// « jugement du chauffeur », la demande porte plusieurs catégories
   /// (`booking_snapshot.eligible_categories`), pas une seule.
   bool _isEligible(DriverProfileV2 driver) =>
-      driver.status == DriverStatus.approved &&
-      driver.documentsAllValid &&
-      driver.onlineStatus != DriverOnlineStatus.onMission &&
-      _servesMission(driver);
+      _isAssignable(driver) && _servesMission(driver);
 
   static String _normalizeCategory(String raw) =>
       raw.toLowerCase().replaceAll('_', '').replaceAll('-', '').trim();
@@ -207,16 +295,23 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
       driver.city,
       driver.baseRegion,
     ].where((v) => v.trim().isNotEmpty).toSet().join(' • ');
+    final otherVehicle = !_internalTest && !_servesMission(driver);
     return Card(
       child: ListTile(
         leading: const CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
         title: Text(driver.fullName.isEmpty ? driver.uid : driver.fullName),
         subtitle: Text(
-          place.isEmpty
-              ? (widget.isFrench
-                    ? 'Région non indiquée'
-                    : 'Region not provided')
-              : place,
+          [
+            place.isEmpty
+                ? (widget.isFrench
+                      ? 'Région non indiquée'
+                      : 'Region not provided')
+                : place,
+            if (otherVehicle)
+              widget.isFrench
+                  ? 'Véhicule inscrit différent de la demande'
+                  : 'Registered vehicle differs from the request',
+          ].join('\n'),
         ),
         trailing: busy
             ? const SizedBox.square(
@@ -238,6 +333,16 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
   }
 
   Future<void> _confirmAndAssign(DriverProfileV2 driver) async {
+    // L'exception ne part au serveur que pour un chauffeur qui en a besoin.
+    final needsException =
+        !_internalTest && _vehicleException && !_servesMission(driver);
+    final reason = _exceptionReason.text.trim();
+    if (needsException && reason.length < _reasonMinLength) {
+      // Message sous le champ : un bandeau resterait caché derrière la fenêtre.
+      setState(() => _reasonMissing = true);
+      return;
+    }
+    if (_reasonMissing) setState(() => _reasonMissing = false);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -251,11 +356,17 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
                           'Aucun paiement, revenu ou versement réel ne sera créé.'
                     : 'Assign this job to ${driver.fullName} in internal test mode? '
                           'No real payment, revenue or payout will be created.')
-              : (widget.isFrench
-                    ? 'Assigner cette mission à ${driver.fullName}? '
-                          'Le paiement réel sera autorisé comme lors d’une acceptation normale.'
-                    : 'Assign this job to ${driver.fullName}? '
-                          'A real payment will be authorized as with a normal acceptance.'),
+              : [
+                  widget.isFrench
+                      ? 'Assigner cette mission à ${driver.fullName}? '
+                            'Le paiement réel sera autorisé comme lors d’une acceptation normale.'
+                      : 'Assign this job to ${driver.fullName}? '
+                            'A real payment will be authorized as with a normal acceptance.',
+                  if (needsException)
+                    widget.isFrench
+                        ? 'Exception véhicule : $reason'
+                        : 'Vehicle exception: $reason',
+                ].join('\n\n'),
         ),
         actions: [
           TextButton(
@@ -278,6 +389,7 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
             'missionId': widget.mission.id,
             'driverId': driver.uid,
             'assignmentMode': _internalTest ? 'internal_test' : 'standard',
+            if (needsException) 'vehicleExceptionReason': reason,
           });
       if (!mounted) return;
       Navigator.pop(context);

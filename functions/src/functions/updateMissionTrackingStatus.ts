@@ -96,7 +96,9 @@ export const updateMissionTrackingStatus = onCall<UpdateMissionTrackingStatusReq
         const profile=(await tx.get(db.doc('driver_profiles/'+ctx.uid))).data();
         if(profile?.documents_all_valid!==true)throw failedPrecondition('Documents chauffeur à mettre à jour.');
         if(mission.assignment_mode!=='internal_test'&&!['authorized','captured'].includes(mission.payment_status))throw failedPrecondition('La validation de paiement doit être terminée avant le départ.');
-        await requireCompatibleVehicle(ctx.uid,mission.booking_snapshot,tx,mission.assigned_vehicle_id);
+        // Exception véhicule accordée par un admin à l'assignation (2026-12-11) :
+        // le chauffeur roule avec un autre véhicule que celui inscrit.
+        if(!mission.vehicle_exception)await requireCompatibleVehicle(ctx.uid,mission.booking_snapshot,tx,mission.assigned_vehicle_id);
         const nowMs=Date.now();
         // Réservation par l'agenda (2026-11-28) : le chauffeur peut partir vers
         // le ramassage jusqu'à 2 heures avant le début de son créneau.

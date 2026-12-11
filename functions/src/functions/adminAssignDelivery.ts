@@ -55,7 +55,19 @@ export interface AdminAssignDeliveryRequest {
   missionId: string;
   driverId: string;
   assignmentMode?: "standard" | "internal_test";
+  /**
+   * Exception véhicule (Daniel, 2026-12-11) : un admin assigne un chauffeur
+   * dont le véhicule inscrit ne correspond pas à la demande, parce qu'il
+   * fera la livraison avec un autre véhicule (camionnette louée, par
+   * exemple). La raison est obligatoire et gardée sur la livraison et au
+   * journal d'audit. Tous les autres contrôles restent : chauffeur approuvé,
+   * documents valides, pas déjà en mission, paiement.
+   */
+  vehicleExceptionReason?: string;
 }
+
+export const VEHICLE_EXCEPTION_REASON_MIN = 10;
+export const VEHICLE_EXCEPTION_REASON_MAX = 300;
 
 export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
   { secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET] },
@@ -73,6 +85,21 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
     // Seul un super-administrateur peut contourner les interrupteurs de
     // production. Ce chemin n’effectue aucune opération financière.
     requireSuperAdmin(ctx);
+  }
+  const rawException = request.data.vehicleExceptionReason;
+  let vehicleExceptionReason: string | null = null;
+  if (rawException !== undefined && rawException !== null) {
+    if (isInternalTest) {
+      throw invalidArgument("L'exception véhicule ne s'applique pas à un test interne.");
+    }
+    if (typeof rawException !== "string" ||
+        rawException.trim().length < VEHICLE_EXCEPTION_REASON_MIN ||
+        rawException.trim().length > VEHICLE_EXCEPTION_REASON_MAX) {
+      throw invalidArgument(
+        `Écrivez la raison de l'exception véhicule (${VEHICLE_EXCEPTION_REASON_MIN} à ${VEHICLE_EXCEPTION_REASON_MAX} caractères).`
+      );
+    }
+    vehicleExceptionReason = rawException.trim();
   }
 
   // 🔒 Phase 7, Bloc X (X-7) — kill switch. OFF => aucune NOUVELLE
@@ -145,7 +172,14 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
       throw failedPrecondition('Ce devis attend une validation opérationnelle. Seule une affectation de test interne autorisée est permise, sans paiement.');
     }
     const driver = driverSnap.data() as DriverProfileDoc;
-    const assignedVehicle = await requireCompatibleVehicle(driverId, mission.booking_snapshot, tx);
+    // Exception véhicule : le véhicule inscrit du chauffeur peut ne pas
+    // convenir ; la livraison n'est alors liée à aucun véhicule inscrit.
+    let assignedVehicle: Awaited<ReturnType<typeof requireCompatibleVehicle>> = {};
+    try {
+      assignedVehicle = await requireCompatibleVehicle(driverId, mission.booking_snapshot, tx);
+    } catch (error) {
+      if (!vehicleExceptionReason) throw error;
+    }
 
     // ---- Vérifications d'éligibilité chauffeur ----
     if (driver.status !== DriverStatuses.APPROVED) {
@@ -161,6 +195,7 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
           supportsVehicleCategory(driver.accepted_vehicle_categories, category))
       : undefined;
     if (
+      !vehicleExceptionReason &&
       !internalPriceCategory && !driverServesMissionCategory(driver.accepted_vehicle_categories, mission)
     ) {
       throw permissionDenied("Catégorie de véhicule non acceptée par ce chauffeur.");
@@ -400,6 +435,9 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
       accepted_at: now,
       driver_offer_amount: compensation.driverOfferAmount,
       assignment_mode: MissionAssignmentModes.STANDARD,
+      ...(vehicleExceptionReason
+        ? { vehicle_exception: { reason: vehicleExceptionReason, by: actorId, at: now } }
+        : {}),
     });
 
     tx.update(driverRef, { online_status: "on_mission" });
@@ -465,7 +503,10 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
     tx.update(missionRef, { active_financial_snapshot_id: snapshotRef.id });
 
     const eventRef = missionRef.collection("tracking_events").doc();
-    tx.set(eventRef, { event_type: "driver_assigned", actor_uid: actorId, occurred_at: now, metadata: { driverId, assignmentSource: "admin_manual" } });
+    tx.set(eventRef, {
+      event_type: "driver_assigned", actor_uid: actorId, occurred_at: now,
+      metadata: { driverId, assignmentSource: "admin_manual", ...(vehicleExceptionReason ? { vehicleException: true } : {}) },
+    });
 
     writeAuditLogInTransaction(tx, {
       actorUserId: actorId,
@@ -473,7 +514,10 @@ export const adminAssignDelivery = onCall<AdminAssignDeliveryRequest>(
       action: "adminAssignDelivery",
       sourceFunction: "adminAssignDelivery",
       targetId: missionId,
-      metadata: { snapshotId: snapshotRef.id },
+      metadata: {
+        snapshotId: snapshotRef.id, driverId,
+        ...(vehicleExceptionReason ? { vehicleException: true, vehicleExceptionReason } : {}),
+      },
     });
 
     return {
